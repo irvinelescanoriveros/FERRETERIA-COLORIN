@@ -55,22 +55,22 @@ La prioridad corresponde al criterio del desarrollador, según el impacto en los
 
 | # | Mejora | Módulos | Prioridad | Estado en el proyecto |
 |---|--------|---------|:---:|-----------------------|
-| 1 | **Gestión del estado:** columna activo/inactivo, filtro (activos, inactivos, todos) y botones **Desactivar** y **Activar** en lugar de **Eliminar**, con posibilidad de reactivar | Productos, usuarios, clientes, proveedores, categorías y marcas | Alta | Trabajo futuro. La baja es lógica (campo `activo`), pero la interfaz no permite consultarlos ni reactivarlos |
-| 2 | **Editar categorías y marcas** | Productos | Alta | Trabajo futuro. Hoy solo se pueden crear y dar de baja |
+| 1 | **Gestión del estado:** columna activo/inactivo, filtro (activos, inactivos, todos) y botones **Desactivar** y **Activar** en lugar de **Eliminar**, con posibilidad de reactivar | Productos, usuarios, clientes, proveedores, categorías y marcas | Alta | **Implementado.** Columna de estado, filtro y botones Desactivar/Activar con posibilidad de reactivar |
+| 2 | **Editar categorías y marcas** | Productos | Alta | **Implementado.** Categorías y marcas ahora se pueden editar |
 | 3 | **Reorganizar Inventario y Kardex:** nombres de botones más claros, textos de ayuda y un módulo de Atención al Cliente para devoluciones, reversión de ventas y productos defectuosos | Inventario, Kardex | Alta | Trabajo futuro |
 | 4 | **Control de roles en la capa de servicio** y **política de contraseñas** (longitud, combinación y restablecimiento) | Usuarios | Alta | **Parcial.** Existen los roles Administrador, Vendedor, Almacén y WEB, con restricción de menú y paneles, y las contraseñas se almacenan con hash PBKDF2. Falta validar el rol en el servicio y la política de contraseñas (SEG-08, SEG-09) |
-| 5 | **Flujo de venta rápido por teclado:** cliente «Consumidor» por defecto para boletas; tecla rápida que abra la búsqueda de clientes registrados y, si no aparece, redirija al módulo de Clientes; tecla rápida para buscar productos y agregarlos a la tabla con Enter, sin botón de agregar. El mismo criterio en los demás módulos, empezando por Compras | Ventas, Compras y demás | Media | Trabajo futuro |
-| 6 | **Edición de la propia cuenta** por usuarios de cualquier rol | Usuarios | Media | Trabajo futuro |
-| 7 | **Recepción guiada:** texto con los pasos del flujo y revisión de la dependencia del administrador para corregir recepciones | Recepción | Media | Trabajo futuro |
-| 8 | **Trazabilidad de ventas:** resaltar en Inventario y Kardex el movimiento generado por una venta | Inventario, Kardex | Media | Trabajo futuro |
-| 9 | **Compras:** búsqueda de productos por escritura, filtros y tabla de productos | Compras | Media | Trabajo futuro |
+| 5 | **Flujo de venta rápido por teclado:** cliente «Consumidor» por defecto para boletas; tecla rápida que abra la búsqueda de clientes registrados y, si no aparece, redirija al módulo de Clientes; tecla rápida para buscar productos y agregarlos a la tabla con Enter, sin botón de agregar. El mismo criterio en los demás módulos, empezando por Compras | Ventas, Compras y demás | Media | **Parcial.** Se implementó el cliente «Consumidor» por defecto en boletas. Las teclas rápidas y el agregado con Enter quedan como trabajo futuro |
+| 6 | **Edición de la propia cuenta** por usuarios de cualquier rol | Usuarios | Media | **Implementado.** Opción «Mi cuenta»: el usuario edita sus datos y su contraseña con confirmación |
+| 7 | **Recepción guiada:** texto con los pasos del flujo y revisión de la dependencia del administrador para corregir recepciones | Recepción | Media | **Implementado.** Texto con los pasos del flujo y ayudas (tooltips) en pantalla |
+| 8 | **Trazabilidad de ventas:** resaltar en Inventario y Kardex el movimiento generado por una venta | Inventario, Kardex | Media | **Implementado.** Se resalta la última venta en Inventario y Kardex |
+| 9 | **Compras:** búsqueda de productos por escritura, filtros y tabla de productos | Compras | Media | **Implementado.** Ventana de búsqueda para elegir el producto en Compras. Los filtros adicionales quedan como trabajo futuro |
 | 10 | **Fotografías y fichas técnicas** registrables desde el escritorio, junto al producto | Productos | Media | **Parcial.** Los 47 productos tienen imagen y ficha, mostradas en la tienda web, pero fueron cargadas directamente en la base de datos |
-| 11 | **Escaneo de códigos de barras** en la recepción, con registro manual como alternativa | Recepción | Media | Trabajo futuro |
+| 11 | **Escaneo de códigos de barras** en la recepción, con registro manual como alternativa | Recepción | Media | **Implementado.** Lectura por escáner en la recepción, con registro manual como alternativa |
 | 12 | **Historial de compras** por cliente y por proveedor, consulta de facturas y **comparación de precios** entre proveedores | Clientes, proveedores | Media | Trabajo futuro. Los datos existen en la base de datos |
 | 13 | **Pagos combinados:** dividir una venta entre varios medios de pago (por ejemplo, S/ 120 con Yape y S/ 30 en efectivo) | Ventas, caja | Media | Trabajo futuro. Hoy cada venta registra un único método de pago (DEF-12, DEF-13) |
 | 14 | **Búsqueda avanzada** por categoría, marca, tipo de documento, proveedor, comprobante y fechas | Productos, clientes, recepción | Media | Trabajo futuro. Existe una búsqueda básica |
-| 15 | **Aviso de caja cerrada** más claro antes de cobrar | Ventas | Baja | Trabajo futuro |
-| 16 | **Compras:** retirar el campo «unidad» repetido | Compras | Baja | Trabajo futuro |
+| 15 | **Aviso de caja cerrada** más claro antes de cobrar | Ventas | Baja | **Ya existía el aviso; se mejoró.** Ahora el sistema abre la caja al cobrar si no hay una abierta |
+| 16 | **Compras:** retirar el campo «unidad» repetido | Compras | Baja | **Implementado.** Se retiró el campo «unidad» repetido |
 | 17 | **Historiales** (modificaciones, recepciones y actividad de usuarios) y **digitalización de comprobantes** | Varios | Baja | **Parcial.** El Kardex registra los movimientos de inventario; el registro de inicios de sesión y ventas se incorpora con el monitoreo (semana 16) |
 | 18 | **Impresión, exportación a Excel** y **atajos con teclas de función** (por ejemplo F12 y F4, como en el sistema que utiliza la evaluadora) | Todos | Baja | Trabajo futuro |
 
@@ -84,7 +84,7 @@ La prioridad corresponde al criterio del desarrollador, según el impacto en los
 
 ## 7. Conclusión y limitaciones
 
-La prueba permitió observar a una persona ajena al desarrollo usando el sistema. Los módulos de registro y los flujos principales resultaron usables, y las validaciones funcionaron como apoyo. Las principales oportunidades de mejora están en la claridad de las operaciones de inventario y Kardex, la guía de los flujos de recepción y compras, y la gestión de registros dados de baja. Todas se incorporan como **trabajo futuro**.
+La prueba permitió observar a una persona ajena al desarrollo usando el sistema. Los módulos de registro y los flujos principales resultaron usables, y las validaciones funcionaron como apoyo. Las principales oportunidades de mejora están en la claridad de las operaciones de inventario y Kardex, la guía de los flujos de recepción y compras, y la gestión de registros dados de baja. Varias se incorporaron después de la prueba (estado activo/inactivo, edición de categorías y marcas, Mi cuenta, recepción guiada, resaltado de la última venta, búsqueda en Compras, escáner y campo unidad); el resto se mantiene como **trabajo futuro**.
 
 **Limitaciones de la prueba:**
 

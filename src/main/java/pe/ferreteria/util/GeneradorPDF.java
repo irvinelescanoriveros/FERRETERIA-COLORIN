@@ -1272,8 +1272,6 @@ public class GeneradorPDF {
         );
     }
 
-    java.awt.Desktop.getDesktop().open(
-            ruta.toFile()
-    );
+    AbridorArchivo.abrir(ruta.toFile());
 }
 }

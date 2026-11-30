@@ -45,7 +45,7 @@ El empaquetado utiliza Maven Shade Plugin 3.6.0, que permite incluir las depende
 
 La aplicación de escritorio cuenta con pruebas automatizadas utilizando JUnit 5 y Mockito.
 
-- Pruebas ejecutadas: 142.
+- Pruebas ejecutadas: 173.
 - Pruebas fallidas: 0.
 - Errores: 0.
 - Pruebas omitidas: 1.
@@ -224,9 +224,9 @@ Después de realizar el despliegue, se deben comprobar los siguientes aspectos p
 - [x] El archivo JAR ejecutable se genera correctamente.
 - [x] La aplicación inicia mediante el script de despliegue o `iniciar-escritorio.bat` en Windows.
 - [x] La aplicación establece conexión con MySQL y permite acceder a la información de la base de datos.
-- [x] Las pruebas automatizadas finalizan correctamente: 142 ejecutadas, 0 fallidas, 0 errores y 1 omitida.
+- [x] Las pruebas automatizadas finalizan correctamente: 173 ejecutadas, 0 fallidas y 0 errores.
 - [ ] Verificar el inicio de sesión con las credenciales configuradas.
-- [ ] Registrar una venta de prueba y comprobar que se almacena correctamente en la base de datos.
+- [X] Registrar una venta de prueba y comprobar que se almacena correctamente en la base de datos.
 
 **Backend web y tienda:**
 
@@ -238,9 +238,9 @@ Después de realizar el despliegue, se deben comprobar los siguientes aspectos p
 **Despliegue y seguridad:**
 
 - [X] Comprobar que el script `levantar-sistema.ps1` inicia ambos sistemas correctamente.
-- [ ] Verificar que MySQL y el backend web se comuniquen correctamente.
-- [ ] Confirmar que la aplicación utiliza el usuario `colorin_app` y no el usuario administrador `root`.
-- [ ] Verificar que las credenciales estén almacenadas fuera del repositorio y que los archivos de configuración sensibles no se publiquen en GitHub.
+- [X] Verificar que MySQL y el backend web se comuniquen correctamente.
+- [X] Confirmar que la aplicación utiliza el usuario `colorin_app` y no el usuario administrador `root`.
+- [X] Verificar que las credenciales estén almacenadas fuera del repositorio y que los archivos de configuración sensibles no se publiquen en GitHub.
 
 
 ## 7. Reversión (rollback)
@@ -287,7 +287,7 @@ El script verifica la integridad del respaldo y solicita escribir `SI` antes de 
 Se recopilarán capturas de pantalla para demostrar la construcción, configuración y funcionamiento de los componentes del sistema.
 
 1. **Aplicación de escritorio:** captura de la aplicación iniciada correctamente.
-2. **Pruebas automatizadas:** captura del resultado de las pruebas con JUnit 5 y Mockito, mostrando las 142 pruebas ejecutadas, sin fallos ni errores y una omitida.
+2. **Pruebas automatizadas:** captura del resultado de las pruebas con JUnit 5 y Mockito, mostrando las 173 pruebas ejecutadas, sin fallos ni errores.
 3. **Construcción del backend web:** captura de la compilación exitosa mediante Maven y la generación del archivo JAR.
 4. **GitHub Actions:** captura de las ejecuciones satisfactorias de CI - Pruebas y cobertura.
 5. **CodeQL:** captura del análisis de seguridad completado correctamente, sin alertas.

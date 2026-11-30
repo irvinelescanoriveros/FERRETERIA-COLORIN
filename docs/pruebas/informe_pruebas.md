@@ -37,7 +37,9 @@ Para poder aislar los servicios se agregó **inyección de dependencias por cons
 | Inventario (RF-07) | 24 |
 | Productos (RF-01) | 8 |
 | Usuarios / Login / Kardex (preexistentes) | 3 |
-| **Total** | **106** |
+| **Total de casos del plan** | **106** |
+
+La suite completa del escritorio suma **173 pruebas**: a los 106 casos del plan se agregan las de seguridad (`SeguridadTest`, `UsuarioServiceSeguridadTest`, `ConfiguracionTest`) y las de las funciones posteriores (estado activo/inactivo, edición de categorías y marcas, Mi cuenta, duplicados y registro).
 
 ## 4. Plan de pruebas (casos)
 
@@ -167,7 +169,7 @@ Las pruebas fueron ejecutadas correctamente utilizando JDK 24 y Maven.
 
 | Resultado | Cantidad |
 |---|---:|
-| Pruebas ejecutadas | 106 |
+| Pruebas ejecutadas | 173 |
 | Pruebas fallidas | 0 |
 | Errores | 0 |
 | Pruebas omitidas | 0 |

@@ -435,13 +435,7 @@ public class GeneradorEtiquetaDefectuoso {
          */
         try {
 
-            if (java.awt.Desktop.isDesktopSupported()) {
-
-                java.awt.Desktop.getDesktop()
-                        .open(
-                                rutaArchivo.toFile()
-                        );
-            }
+            AbridorArchivo.abrir(rutaArchivo.toFile());
 
         } catch (Exception e) {
 
@@ -642,8 +636,6 @@ public class GeneradorEtiquetaDefectuoso {
             );
         }
 
-        java.awt.Desktop.getDesktop().open(
-                archivoEncontrado.toFile()
-        );
+        AbridorArchivo.abrir(archivoEncontrado.toFile());
     }
 }

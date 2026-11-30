@@ -26,6 +26,7 @@ import pe.ferreteria.controlador.ClienteController;
 import pe.ferreteria.modelo.Categoria;
 import pe.ferreteria.modelo.Cliente;
 import pe.ferreteria.modelo.DetalleVenta;
+import pe.ferreteria.util.AbridorArchivo;
 
 /**
  * Pantalla de registro de ventas y emisión de comprobantes (Java Swing). Capa de vista del patrón MVC: solo presenta datos y
@@ -2224,9 +2225,7 @@ if (!resultado) {
                 return;
             }
 
-            Desktop.getDesktop().open(
-                    rutaPDF.toFile()
-            );
+            AbridorArchivo.abrir(rutaPDF.toFile());
 
         } catch (IOException
                 | IllegalArgumentException e) {

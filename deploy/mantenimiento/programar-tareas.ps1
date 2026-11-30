@@ -40,7 +40,7 @@ foreach ($t in $tareas) {
         Write-Host ('OMITIDA {0}: no existe {1}' -f $t.Nombre, $t.Script) -ForegroundColor Yellow
         continue
     }
-    $accion = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f $t.Script)
+    $accion = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}"' -f $t.Script)
     $ajustes = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 1)
     Register-ScheduledTask -TaskName $t.Nombre -Action $accion -Trigger $t.Disparador -Settings $ajustes -Description $t.Descripcion -Force | Out-Null
     Write-Host ('Registrada: {0}' -f $t.Nombre) -ForegroundColor Green

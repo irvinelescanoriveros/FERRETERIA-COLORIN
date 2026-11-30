@@ -33,6 +33,7 @@ import pe.ferreteria.modelo.Usuario;
 import pe.ferreteria.util.GeneradorReporteAnualPDF;
 import pe.ferreteria.util.GeneradorReporteDiarioPDF;
 import pe.ferreteria.util.GeneradorReporteMensualPDF;
+import pe.ferreteria.util.AbridorArchivo;
 
 /**
  * Panel de control con ventas, rendimiento y reportes gerenciales (Java Swing). Capa de vista del patrón MVC: solo presenta datos y
@@ -1691,9 +1692,7 @@ if (nombreCompleto.equals(usuarioSeleccionado)) {
     );
 }
 
-    java.awt.Desktop.getDesktop().open(
-            ruta.toFile()
-    );
+    AbridorArchivo.abrir(ruta.toFile());
 
     JOptionPane.showMessageDialog(
             this,
