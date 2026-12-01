@@ -196,7 +196,7 @@ El script comprueba que el proceso registrado sea realmente el backend antes de 
 
 **Aplicación de escritorio de forma independiente:**
 
-También puede iniciarse con `deploy/iniciar-escritorio.bat` en Windows o `deploy/iniciar-escritorio.sh` en Linux. Ambos scripts utilizan la configuración externa de la aplicación para obtener las credenciales de conexión.
+También puede iniciarse con `deploy/iniciar-escritorio.bat` en Windows o `deploy/iniciar-escritorio.ps1` en Linux. Ambos scripts utilizan la configuración externa de la aplicación para obtener las credenciales de conexión.
 
 ## 5. Alternativas de despliegue (trabajo futuro)
 

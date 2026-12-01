@@ -161,7 +161,7 @@ flowchart LR
   subgraph SRV["Servidor / Docker Compose"]
     WEB["Backend web Spring Boot<br/>:8080 (Java 21)<br/>/actuator/health"]
     DB[("MySQL 8.4 :3306<br/>bd_colorin")]
-    CRON["cron: respaldo.sh, revisar-salud.sh"]
+    CRON["Programador de tareas: respaldo.ps1, revisar-salud.ps1"]
     BK[("/var/backups/colorin")]
   end
   CLI["Navegador del cliente"]

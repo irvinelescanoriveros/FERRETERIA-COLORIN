@@ -113,9 +113,9 @@ Para conocer la organización técnica y los componentes del sistema, consultar 
 
 El sistema de escritorio contempla tres roles principales:
 
-- **Administrador:** acceso a las funciones administrativas y de gestión.
-- **Vendedor:** acceso a las operaciones de ventas, caja y atención al cliente, según los permisos configurados.
-- **Almacén:** acceso a las funciones de productos, proveedores, compras, recepción e inventario, según los permisos configurados.
+- **Administrador:** acceso a todos los módulos, incluidos usuarios y dashboard.
+- **Vendedor:** ventas, clientes, caja y consulta de inventario y Kardex.
+- **Almacén:** productos, proveedores, compras, recepción, inventario y Kardex.
 
 La base de datos también contempla el rol `WEB`, destinado a las cuentas de clientes de la tienda en línea. Este rol no permite iniciar sesión en la aplicación de escritorio.
 
@@ -252,7 +252,7 @@ Entre las principales medidas implementadas se encuentran:
 - Configuración de CORS en el backend web.
 - Protección de cookies de sesión mediante HttpOnly y SameSite.
 - Manejo controlado de errores en las respuestas web.
-- Análisis de seguridad mediante CodeQL, Dependabot y OWASP ZAP.
+- Análisis de seguridad mediante CodeQL y Dependabot, y pruebas dinámicas con OWASP ZAP sobre el sistema web.
 
 Algunos controles y mejoras permanecen documentados como limitaciones o trabajo futuro. Los hallazgos y sus estados se pueden consultar en [docs/seguridad/informe_seguridad.md](docs/seguridad/informe_seguridad.md).
 
@@ -269,6 +269,7 @@ La carpeta `docs/` contiene la documentación técnica, funcional y operativa de
 | [Diagramas](docs/diagramas/) | Diagramas de arquitectura, diseño y procesos. |
 | [Plan de despliegue](docs/despliegue/plan_despliegue.md) | Instalación y puesta en funcionamiento. |
 | [Plan de mantenimiento](docs/mantenimiento/plan_mantenimiento.md) | Respaldos, restauración y mantenimiento. |
+| [Scripts de mantenimiento](deploy/mantenimiento/) | Respaldo, restauración, limpieza de registros y tareas programadas. |
 | [Plan de monitoreo](docs/monitoreo/plan_monitoreo.md) | Supervisión y seguimiento del sistema. |
 | [Pruebas](docs/pruebas/informe_pruebas.md) | Estrategia y resultados de las pruebas. |
 | [Seguridad](docs/seguridad/informe_seguridad.md) | Hallazgos y controles de seguridad. |
