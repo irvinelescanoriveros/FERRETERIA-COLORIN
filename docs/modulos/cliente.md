@@ -2,186 +2,246 @@
 
 ## 1. Descripción general
 
-El módulo de Clientes permite registrar, consultar, actualizar y eliminar lógicamente clientes de la ferretería. Admite dos tipos de cliente: **Persona Natural** y **Persona Jurídica**.
+El módulo de Clientes permite registrar, consultar, actualizar y administrar el estado de los clientes de la Ferretería Colorín.
+
+Admite dos tipos de cliente:
+
+- **Persona Natural:** identificada mediante DNI.
+- **Persona Jurídica:** identificada mediante RUC.
 
 Está organizado en las capas Modelo, DAO, Servicio, Controlador e Interfaz gráfica. El acceso a los datos se realiza mediante JDBC y la conexión compartida del proyecto.
 
 Sus principales funciones son:
-- Registrar clientes naturales y jurídicos.
-- Consultar los clientes activos.
+
+- Registrar personas naturales y jurídicas.
+- Consultar clientes activos e inactivos.
 - Buscar clientes por identificación y datos personales o comerciales.
 - Editar la información de un cliente.
-- Eliminar clientes mediante una baja lógica.
+- Activar y desactivar clientes.
+- Filtrar los registros por estado.
 - Comprobar si el DNI o RUC ya está registrado.
 
-## 2. Modelo
+## 2. Modelo: `Cliente.java`
 
-**Archivo:** `Cliente.java`
+**Paquete:** `pe.ferreteria.modelo`
 
-Representa la información de un cliente mediante los siguientes atributos:
+La clase `Cliente` representa la información de cada cliente mediante los siguientes atributos:
 
-| Atributo | Tipo Java | Descripción |
-|---|---|---|
-| `idCliente` | `int` | Identificador del cliente. |
-| `tipoCliente` | `String` | Tipo de cliente: Natural o Jurídica. |
-| `dni` | `String` | Documento de identidad de una persona natural. |
-| `ruc` | `String` | Registro Único de Contribuyentes de una persona jurídica. |
-| `nombre` | `String` | Nombre de la persona natural. |
-| `apellidos` | `String` | Apellidos de la persona natural. |
-| `razonSocial` | `String` | Razón social de la persona jurídica. |
-| `contacto` | `String` | Persona de contacto de una empresa. |
-| `telefono` | `String` | Número telefónico. |
-| `direccion` | `String` | Dirección del cliente. |
-| `activo` | `boolean` | Indica si el cliente está activo. |
+| Atributo | Descripción |
+|---|---|
+| `idCliente` | Identificador del cliente. |
+| `tipoCliente` | Tipo de cliente: Natural o Jurídica. |
+| `dni` | Documento de identidad de una persona natural. |
+| `ruc` | Registro Único de Contribuyentes de una persona jurídica. |
+| `nombre` | Nombre de la persona natural. |
+| `apellidos` | Apellidos de la persona natural. |
+| `razonSocial` | Razón social de la persona jurídica. |
+| `contacto` | Persona de contacto de una empresa. |
+| `telefono` | Número telefónico. |
+| `direccion` | Dirección del cliente. |
+| `activo` | Indica si el cliente está activo o inactivo. |
 
-La clase dispone de un constructor vacío, un constructor con todos los atributos y sus respectivos métodos getter y setter.
+La clase dispone de constructores, getters y setters.
 
-El método `toString()` devuelve el nombre completo cuando el tipo es `Natural`; para los demás tipos devuelve la razón social. Esto permite representar el cliente mediante su nombre personal o comercial cuando se utiliza el objeto como texto.
+El método `toString()` devuelve el nombre completo cuando el tipo de cliente es Natural; para los demás tipos devuelve la razón social.
 
-El modelo se encarga de representar los datos, mientras que las validaciones del formulario y las operaciones con la base de datos se realizan en otras capas.
+## 3. Acceso a datos: `ClienteDAO.java`
 
-## 3. Acceso a datos (DAO)
-
-**Archivo:** `ClienteDAO.java`
+**Paquete:** `pe.ferreteria.dao`
 
 La clase `ClienteDAO` implementa las operaciones de acceso a la tabla `Cliente` mediante JDBC.
 
 ### Métodos principales
 
-- **`insertar(Cliente cliente)`**: registra un cliente con sus datos personales o comerciales y su estado de actividad. Devuelve `true` si se insertó al menos una fila y `false` si ocurre un error SQL.
-- **`listar()`**: consulta únicamente los clientes activos y los ordena por `id_cliente`. Convierte los resultados de la consulta en objetos `Cliente`.
-- **`actualizar(Cliente cliente)`**: modifica el tipo de cliente, DNI, RUC, nombre, apellidos, razón social, contacto, teléfono y dirección del registro indicado por su identificador.
-- **`eliminar(int idCliente)`**: realiza una baja lógica estableciendo `activo = false`, sin borrar físicamente el registro.
-- **`existeDni(String dni, int idCliente)`**: comprueba si otro cliente activo utiliza el mismo DNI, excluyendo el identificador indicado.
-- **`existeRuc(String ruc, int idCliente)`**: comprueba si otro cliente activo utiliza el mismo RUC, excluyendo el identificador indicado.
-- **`buscarPorId(int idCliente)`**: busca un cliente por su identificador y devuelve un objeto `Cliente` o `null` si no se encuentra o se produce un error SQL.
+- `insertar(Cliente cliente)`: registra un cliente con sus datos personales o comerciales y su estado.
+- `listar()`: consulta únicamente los clientes activos y los ordena por identificador.
+- `listarTodos()`: recupera los clientes activos e inactivos.
+- `actualizar(Cliente cliente)`: modifica los datos personales o comerciales del cliente seleccionado.
+- `cambiarEstado(int idCliente, boolean activo)`: actualiza el estado del cliente sin eliminar físicamente el registro.
+- `existeDni(String dni, int idCliente)`: comprueba si otro cliente utiliza el mismo DNI, excluyendo el identificador indicado.
+- `existeRuc(String ruc, int idCliente)`: comprueba si otro cliente utiliza el mismo RUC, excluyendo el identificador indicado.
+- `buscarPorId(int idCliente)`: busca un cliente mediante su identificador.
 
 El DAO utiliza `PreparedStatement` para ejecutar consultas parametrizadas y `ResultSet` para recuperar los datos. Los recursos JDBC se administran mediante bloques `try-with-resources`.
 
-La conexión se obtiene mediante la infraestructura compartida del proyecto; su implementación se documenta en la sección general de infraestructura para evitar repetirla en cada módulo.
-
 ### Manejo de errores
 
-Las operaciones capturan las excepciones `SQLException` e imprimen mensajes de error. Según el método, devuelven `false`, una lista con los resultados obtenidos hasta ese momento o `null`. En particular, los métodos `existeDni()` y `existeRuc()` devuelven `false` ante un error SQL, por lo que ese resultado no garantiza por sí solo que la consulta de duplicados se haya completado correctamente.
+Las operaciones de inserción, actualización y cambio de estado devuelven `false` cuando ocurre un error SQL.
 
-## 4. Servicio
+Los métodos de listado devuelven la lista recopilada, que puede estar vacía si ocurre un error.
 
-**Archivo:** `ClienteService.java`
+Los métodos `existeDni()` y `existeRuc()` devuelven `true` ante un error SQL, aplicando una validación de fallo seguro para impedir que se continúe con un registro cuando no se pudo comprobar la existencia de duplicados.
 
-La clase `ClienteService` actúa como intermediaria entre el controlador y el DAO. Crea una instancia de `ClienteDAO` y delega en ella las operaciones de registro, consulta, actualización, eliminación lógica, verificación de DNI/RUC y búsqueda por identificador.
+## 4. Servicio: `ClienteService.java`
 
-El servicio no añade validaciones de negocio en el código proporcionado; la validación de los campos se realiza principalmente en la interfaz gráfica.
+**Paquete:** `pe.ferreteria.servicio`
 
-## 5. Controlador
+La clase `ClienteService` actúa como intermediaria entre el controlador y el DAO.
 
-**Archivo:** `ClienteController.java`
+Sus responsabilidades son:
 
-El controlador expone las operaciones que necesita la interfaz y las delega a `ClienteService`.
+- Registrar clientes.
+- Consultar clientes activos.
+- Consultar todos los clientes.
+- Actualizar información.
+- Cambiar el estado de los clientes.
+- Comprobar la existencia de DNI y RUC.
+- Buscar clientes por identificador.
 
-Entre sus operaciones se encuentran:
+### Regla especial: Consumidor Final
+
+El servicio define el identificador `ID_CONSUMIDOR_FINAL = 1`.
+
+No permite desactivar el cliente cuyo identificador es 1. También rechaza identificadores menores o iguales a cero al realizar un cambio de estado.
+
+Esta regla protege el registro de Consumidor Final, utilizado por las operaciones de venta.
+
+## 5. Controlador: `ClienteController.java`
+
+**Paquete:** `pe.ferreteria.controlador`
+
+La clase `ClienteController` conecta la interfaz gráfica con la capa de servicio.
+
+Expone las operaciones necesarias para:
+
 - Registrar y listar clientes.
-- Actualizar y eliminar clientes.
+- Consultar todos los clientes.
+- Actualizar información.
+- Cambiar el estado.
 - Verificar la existencia de DNI y RUC.
-- Buscar un cliente por su identificador.
+- Buscar clientes por identificador.
 
-El controlador no contiene consultas SQL ni incorpora validaciones adicionales en el código revisado. Su función es mantener la comunicación entre la interfaz y la capa de servicio.
+El controlador delega las operaciones al servicio y no ejecuta directamente sentencias SQL.
 
-## 6. Interfaz gráfica
+## 6. Interfaz gráfica: `ClientePanel.java`
 
-**Archivo:** `ClientePanel.java`
+**Paquete:** `pe.ferreteria.vista`
 
-La interfaz está desarrollada con Swing y utiliza `JPanel`, `JTextField`, `JRadioButton`, `JButton`, `JTable` y cuadros de diálogo `JOptionPane`.
+La interfaz está desarrollada con Swing y permite administrar los clientes mediante formularios, botones, una tabla y cuadros de diálogo `JOptionPane`.
 
 ### Formulario de Persona Natural
 
 Incluye los campos:
+
 - DNI.
 - Nombre.
 - Apellidos.
 - Teléfono.
 - Dirección.
 
-El DNI, el nombre y los apellidos son obligatorios. El teléfono puede quedar vacío, pero si se proporciona debe contener únicamente dígitos.
+El DNI, el nombre y los apellidos son obligatorios.
+
+El DNI debe contener exactamente ocho dígitos. El teléfono es opcional, pero si se proporciona debe contener únicamente números.
 
 ### Formulario de Persona Jurídica
 
 Incluye los campos:
+
 - RUC.
 - Razón social.
 - Contacto.
 - Teléfono.
 - Dirección.
 
-El RUC y la razón social son obligatorios. El teléfono es opcional y, cuando se ingresa, debe contener únicamente dígitos.
+El RUC y la razón social son obligatorios.
 
-Los botones de opción permiten seleccionar el tipo de cliente. El método `actualizarCamposSegunTipo()` habilita los campos correspondientes a la selección, y los métodos de carga del formulario recuperan los datos del cliente elegido. Durante la edición, el DNI o el RUC se bloquea para impedir que se modifique desde el formulario.
+El RUC debe contener exactamente once dígitos. El teléfono es opcional, pero si se proporciona debe contener únicamente números.
+
+Los botones de opción permiten seleccionar el tipo de cliente. La interfaz habilita los campos correspondientes a la selección.
+
+Durante la edición, el DNI o el RUC se bloquea para impedir su modificación desde el formulario.
+
+### Gestión del estado
+
+La eliminación física fue reemplazada por la gestión del estado del cliente.
+
+La tabla incluye una columna adicional denominada Estado, que muestra si el cliente está Activo o Inactivo.
+
+El botón de cambio de estado modifica su texto según el registro seleccionado:
+
+- **Desactivar:** para clientes activos.
+- **Activar:** para clientes inactivos.
+- **Cambiar estado:** cuando no hay un cliente seleccionado.
+
+Antes de realizar la operación, la interfaz solicita confirmación.
+
+Cuando el cambio se completa correctamente, se actualiza la tabla y se limpian los campos.
+
+**Protección de Consumidor Final:** la interfaz impide desactivar el cliente con identificador 1 y muestra un mensaje indicando que no puede desactivarse. Esta restricción también está implementada en la capa de servicio.
+
+### Filtro por estado
+
+El selector permite consultar:
+
+- **Activos:** muestra únicamente los clientes activos.
+- **Inactivos:** muestra únicamente los clientes inactivos.
+- **Todos:** muestra ambos estados.
+
+El filtrado se aplica tanto al cargar la tabla como al realizar búsquedas.
+
+### Búsqueda de clientes
+
+El campo de búsqueda permite filtrar los registros por:
+
+- DNI o RUC.
+- Nombre o razón social.
+- Apellidos o contacto.
+- Teléfono.
+- Dirección.
+
+La búsqueda se realiza sobre la lista cargada en memoria y respeta el filtro de estado seleccionado.
 
 ### Botones y operaciones
 
-La interfaz muestra los botones **GUARDAR**, **EDITAR**, **ELIMINAR** y **LIMPIAR**.
-
-- **Guardar:** valida los datos, comprueba el DNI o RUC y solicita al controlador registrar el cliente.
-- **Editar:** utiliza el cliente seleccionado, valida los cambios y actualiza el registro.
-- **Eliminar:** solicita confirmación y ejecuta la baja lógica.
-- **Limpiar:** vacía los campos y restablece el formulario al tipo Persona Natural.
-
-El código incluye métodos para registrar, actualizar y eliminar clientes, además de métodos auxiliares para validar los datos. La inicialización generada por NetBeans conecta los botones con sus respectivos eventos.
-
-### Tabla de clientes
-
-La tabla `TableCliente` presenta las siguientes columnas:
-
-| Columna | Contenido |
-|---|---|
-| ID | Identificador del cliente. |
-| DNI/RUC | Documento de identificación según el tipo de cliente. |
-| Nombre/Razón | Nombre personal o razón social. |
-| Apellido/Contacto | Apellidos o contacto comercial. |
-| Teléfono | Número telefónico. |
-| Dirección | Dirección del cliente. |
-
-El campo de búsqueda permite filtrar los clientes cargados en memoria por DNI/RUC, nombre o razón social, apellidos o contacto, teléfono y dirección. La búsqueda trabaja sobre la lista cargada por la interfaz y no realiza una nueva consulta a la base de datos con cada cambio de texto.
+- **Guardar:** valida los datos, comprueba la existencia del DNI o RUC y registra el cliente.
+- **Editar:** utiliza el cliente seleccionado, valida los cambios y actualiza la información.
+- **Cambiar estado:** activa o desactiva el cliente seleccionado, previa confirmación.
+- **Limpiar:** vacía los campos, restablece el formulario al tipo Persona Natural y limpia la selección.
 
 ## 7. Estructura de la base de datos
 
 La tabla `Cliente` pertenece a la base de datos `bd_colorin`.
 
-| Campo | Tipo | Restricción o función |
-|---|---|---|
-| `id_cliente` | `INT` | Clave primaria autoincremental. |
-| `tipo_cliente` | `ENUM('Natural', 'Juridica')` | Obligatorio. Define el tipo de cliente. |
-| `dni` | `CHAR(8)` | Único. Permite valores nulos en SQL. |
-| `ruc` | `CHAR(11)` | Único. Permite valores nulos en SQL. |
-| `nombre` | `VARCHAR(100)` | Opcional en SQL. |
-| `apellidos` | `VARCHAR(100)` | Opcional en SQL. |
-| `razon_social` | `VARCHAR(150)` | Opcional en SQL. |
-| `contacto` | `VARCHAR(100)` | Opcional en SQL. |
-| `telefono` | `VARCHAR(15)` | Opcional en SQL. |
-| `direccion` | `VARCHAR(150)` | Opcional en SQL. |
-| `activo` | `TINYINT(1)` | Obligatorio, con valor predeterminado `1`. |
+| Campo | Función |
+|---|---|
+| `id_cliente` | Clave primaria autoincremental. |
+| `tipo_cliente` | Define si el cliente es Natural o Jurídica. |
+| `dni` | Documento de identidad de persona natural. |
+| `ruc` | Registro tributario de persona jurídica. |
+| `nombre` | Nombre de la persona natural. |
+| `apellidos` | Apellidos de la persona natural. |
+| `razon_social` | Nombre comercial o razón social. |
+| `contacto` | Persona de contacto de la empresa. |
+| `telefono` | Número telefónico. |
+| `direccion` | Dirección del cliente. |
+| `activo` | Estado del cliente: activo o inactivo. |
 
-Aunque los campos personales y comerciales permiten valores nulos en la base de datos, la interfaz exige DNI, nombre y apellidos para las personas naturales, y RUC y razón social para las personas jurídicas.
+Los campos DNI y RUC cuentan con restricciones de unicidad en la base de datos.
 
-Las restricciones `UNIQUE` de DNI y RUC también se aplican a los registros inactivos. Por ello, un documento que pertenece a un cliente dado de baja no puede reutilizarse mientras permanezca registrado en la tabla.
+El campo `activo` permite conservar los registros y controlar su disponibilidad sin eliminarlos físicamente.
 
 ## 8. Observaciones técnicas
 
-1. **DNI y RUC únicos:** el DAO comprueba duplicados únicamente entre clientes activos, mientras que las restricciones `UNIQUE` de la base de datos también se aplican a los registros inactivos. Por ello, intentar registrar un DNI o RUC que pertenezca a un cliente dado de baja puede superar la comprobación de la interfaz y fallar al insertar en la base de datos.
+1. **Conservación de registros:** los clientes desactivados permanecen almacenados en la base de datos y pueden consultarse mediante `listarTodos()`.
 
-2. **Campos obligatorios:** la interfaz exige DNI, nombre y apellidos para personas naturales, y RUC y razón social para personas jurídicas. En cambio, la tabla permite valores nulos en esos campos; las reglas de obligatoriedad no están impuestas mediante restricciones `NOT NULL` en el esquema proporcionado.
+2. **DNI y RUC únicos:** las comprobaciones del DAO consideran los registros activos e inactivos. Además, las restricciones de unicidad de la base de datos impiden reutilizar documentos ya registrados.
 
-3. **Actualización:** `actualizar()` no modifica el campo `activo` y tampoco filtra por dicho campo en la condición de actualización. Por tanto, el método no limita la operación a clientes activos.
+3. **Fallo seguro:** si ocurre un error SQL al comprobar DNI o RUC, el DAO devuelve `true`, evitando que la operación continúe como si no existiera un duplicado.
 
-4. **Búsqueda por identificador:** `buscarPorId()` no filtra por `activo`, así que puede devolver un cliente inactivo. En contraste, `listar()` solo muestra clientes activos.
+4. **Consumidor Final:** el cliente con identificador 1 no puede desactivarse. La protección está implementada tanto en la interfaz como en el servicio.
 
-5. **Errores en verificaciones de duplicados:** `existeDni()` y `existeRuc()` devuelven `false` cuando se produce una excepción SQL. Ese resultado puede confundirse con la ausencia de duplicados, aunque la consulta no se haya completado correctamente.
+5. **Actualización:** el método `actualizar()` modifica los datos del cliente, pero no modifica el campo `activo`.
 
-6. **Métodos con funciones similares:** el panel contiene métodos con responsabilidades parecidas, como `guardarCliente()` y `registrarCliente()`, `editarCliente()` y `actualizarCliente()`, y `eliminarCliente()` y `confirmarEliminacionCliente()`. Conviene revisar su uso desde los eventos para mantener una sola ruta de ejecución por operación cuando sea posible.
+6. **Búsqueda por identificador:** `buscarPorId()` no filtra por estado, por lo que puede recuperar tanto clientes activos como inactivos.
 
-7. **Búsqueda en memoria:** el filtrado de la tabla utiliza la lista previamente cargada. Si los datos cambian en la base de datos por otra vía, la búsqueda no los incorpora hasta que se recargue la lista.
+7. **Búsqueda en memoria:** el filtrado de la tabla utiliza la lista previamente cargada. Los cambios realizados directamente en la base de datos no aparecen hasta que se recarga la información.
 
 ## 9. Resultado del módulo
 
-El módulo de Clientes proporciona las operaciones básicas para administrar personas naturales y jurídicas desde una interfaz de escritorio. Centraliza las operaciones de datos en `ClienteDAO`, las expone mediante el servicio y el controlador, y permite registrar, consultar, modificar y dar de baja clientes desde `ClientePanel`.
+El módulo de Clientes permite administrar personas naturales y jurídicas desde la aplicación de escritorio.
 
-El funcionamiento documentado corresponde al código y al esquema SQL proporcionados; no implica que se hayan ejecutado pruebas funcionales del módulo.
+La incorporación del estado y del filtro por Activos, Inactivos y Todos facilita la gestión de los registros y permite conservar la información histórica sin eliminar físicamente los clientes.
+
+La protección especial del cliente Consumidor Final garantiza que este registro permanezca disponible para las operaciones que lo requieren.
+
+La arquitectura por capas mantiene separadas las responsabilidades de presentación, control, servicio y persistencia.

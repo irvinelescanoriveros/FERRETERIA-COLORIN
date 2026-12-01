@@ -1,10 +1,12 @@
-# Módulo de Recepción
+# Módulo de Recepción — Ferretería Colorín
 
 ## 1. Descripción general
 
-El módulo de Recepción permite registrar y controlar la llegada de los productos adquiridos mediante una compra. Permite consultar compras pendientes de recepción, revisar sus productos, registrar observaciones, corregir productos observados y completar la recepción.
+El módulo de Recepción permite registrar y controlar la llegada física de los productos adquiridos mediante una compra. Facilita la revisión de los artículos recibidos, el registro de observaciones, la corrección de incidencias y la confirmación del ingreso de los productos.
 
-Cuando un producto se completa correctamente, el sistema registra su ingreso en el inventario y genera el movimiento correspondiente en el Kardex.
+Cuando se completa correctamente la recepción de un producto, el sistema registra su lote en Inventario y genera el movimiento de entrada correspondiente en Kardex.
+
+Además, incorpora un lector de códigos de barras para facilitar la identificación de los productos durante el proceso de recepción.
 
 ## 2. Arquitectura del módulo
 
@@ -12,32 +14,30 @@ El módulo utiliza una arquitectura por capas:
 
 - **Modelo:** representa los datos de la recepción y sus detalles.
 - **DAO:** ejecuta las operaciones de consulta, inserción y actualización en la base de datos.
-- **Servicio:** coordina las reglas de negocio y las operaciones relacionadas con inventario y Kardex.
+- **Servicio:** coordina las reglas de negocio y las operaciones relacionadas con Inventario y Kardex.
 - **Controlador:** conecta la vista con los servicios.
 - **Vista:** permite al usuario interactuar con el módulo.
 
-## 3. Clases del modelo
+## 3. Modelos
 
 ### 3.1. `Recepcion.java`
 
 Representa la recepción general asociada a una compra.
 
-Atributos principales:
+Sus principales atributos son:
 
 - `idRecepcion`: identificador de la recepción.
 - `idCompra`: compra relacionada.
-- `idUsuario`: usuario que registra la recepción.
+- `idUsuario`: usuario responsable.
 - `fechaRecepcion`: fecha y hora de registro.
 - `estado`: estado general de la recepción.
 - `observacion`: observación general.
-
-Incluye constructores, getters y setters para acceder y modificar sus atributos.
 
 ### 3.2. `DetalleRecepcion.java`
 
 Representa la recepción individual de cada detalle de compra.
 
-Atributos principales:
+Sus principales atributos son:
 
 - `idDetalleRecepcion`: identificador del detalle de recepción.
 - `idRecepcion`: recepción a la que pertenece.
@@ -47,75 +47,73 @@ Atributos principales:
 - `cantidadRecibida`: cantidad que realmente llegó.
 - `observacion`: motivo o descripción de una incidencia.
 
-Esta clase permite registrar el resultado de la revisión de cada producto.
+Este modelo permite registrar el resultado de la revisión de cada producto.
 
-## 4. Capa de acceso a datos (DAO)
+## 4. Acceso a datos (DAO)
 
 ### 4.1. `RecepcionDAO.java`
 
 Gestiona las operaciones de base de datos correspondientes a la recepción general.
 
-Métodos principales:
+Entre sus principales operaciones se encuentran:
 
-- `listarComprasPendientesRecepcion()`: obtiene las compras que todavía tienen productos pendientes de recepción.
-- `insertar(Recepcion recepcion)`: registra una nueva recepción y devuelve el identificador generado.
-- `buscarUltimaPorCompra(int idCompra)`: obtiene la recepción más reciente de una compra.
-- `actualizarEstadoSegunDetalles(int idRecepcion)`: calcula y actualiza el estado general según los estados de sus detalles.
-- `actualizarEstadoSegunDetalles(Connection con, int idRecepcion)`: realiza la actualización usando una conexión proporcionada, permitiendo integrarla en una transacción.
+- Consultar las compras que tienen productos pendientes de recepción.
+- Registrar una nueva recepción y recuperar el identificador generado.
+- Buscar la última recepción asociada a una compra.
+- Actualizar el estado general de la recepción según el estado de sus detalles.
+- Ejecutar actualizaciones utilizando una conexión existente para participar en una transacción.
 
 ### 4.2. `DetalleRecepcionDAO.java`
 
 Gestiona los detalles individuales de una recepción.
 
-Métodos principales:
+Sus principales operaciones permiten:
 
-- `listarPorRecepcion(int idRecepcion)`: lista los detalles registrados para una recepción.
-- `insertar(DetalleRecepcion detalle)`: inserta un detalle de recepción.
-- `insertar(Connection con, DetalleRecepcion detalle)`: inserta el detalle utilizando una conexión existente.
-- `buscarPorRecepcionYDetalleCompra(int idRecepcion, int idDetalleCompra)`: busca un detalle específico dentro de una recepción.
-- `actualizar(DetalleRecepcion detalle)`: actualiza el estado, la fecha de confirmación, la cantidad recibida y la observación.
-- `actualizar(Connection con, DetalleRecepcion detalle)`: realiza la actualización utilizando una conexión existente.
+- Consultar los detalles de una recepción.
+- Registrar nuevos detalles.
+- Buscar un detalle por recepción y detalle de compra.
+- Actualizar el estado, la fecha de confirmación, la cantidad recibida y la observación.
+- Ejecutar inserciones y actualizaciones utilizando una conexión existente.
 
-Las variantes que reciben `Connection` permiten ejecutar operaciones dentro de una misma transacción.
+Las operaciones que reciben una conexión permiten que varios cambios formen parte de una misma transacción.
 
-## 5. Capa de servicio
-
-### `RecepcionService.java`
+## 5. Servicio: `RecepcionService.java`
 
 Coordina las operaciones del módulo y aplica las reglas de negocio.
 
-Entre sus principales responsabilidades están:
+Sus principales responsabilidades son:
 
 - Consultar las compras pendientes de recepción.
 - Registrar recepciones y sus detalles.
 - Consultar los detalles de una compra.
-- Buscar la recepción más reciente y sus detalles.
-- Actualizar el estado de los detalles y de la recepción general.
-- Completar una recepción registrando simultáneamente el inventario y el movimiento de Kardex.
+- Buscar la última recepción y sus detalles.
+- Actualizar los estados de los detalles y de la recepción general.
+- Completar la recepción registrando el inventario y el movimiento de Kardex correspondiente.
 
-### 5.1. Registro de inventario y Kardex
+### 5.1. Registro de Inventario y Kardex
 
-El método `completarRecepcionConInventarioYKardex(...)` realiza el proceso principal de confirmación de ingreso.
+El método `completarRecepcionConInventarioYKardex(...)` coordina el proceso principal de confirmación del ingreso.
 
-1. Valida los objetos y los identificadores necesarios, así como que la cantidad recibida sea positiva.
-2. Inicia una transacción en la base de datos.
-3. Crea un registro de inventario con el producto, proveedor, lote, cantidad recibida, precios y datos adicionales.
-4. Inserta o actualiza el detalle de recepción como completado.
-5. Registra en el Kardex un movimiento de tipo `Entrada`, con motivo `Compra`, la cantidad ingresada y la referencia a la compra.
-6. Actualiza el estado general de la recepción.
-7. Confirma la transacción si todas las operaciones terminan correctamente.
+El procedimiento realiza las siguientes operaciones:
 
-Si ocurre un error, intenta revertir la transacción mediante `rollback` y devuelve `0` para indicar que el proceso no se completó correctamente.
+1. Valida los identificadores y los datos necesarios para completar la recepción.
+2. Comprueba que la cantidad recibida sea válida.
+3. Inicia una transacción en la base de datos.
+4. Crea el registro de inventario con el producto, proveedor, lote, cantidad recibida, precios y demás datos correspondientes.
+5. Inserta o actualiza el detalle de recepción como completado.
+6. Registra en Kardex un movimiento de tipo `Entrada`, con motivo `Compra`, la cantidad ingresada y la referencia a la operación.
+7. Actualiza el estado general de la recepción.
+8. Confirma los cambios mediante `commit()` cuando todas las operaciones terminan correctamente.
 
-Este procedimiento busca evitar que el inventario, el detalle de recepción y el Kardex queden registrados de manera inconsistente.
+Si ocurre un error, se ejecuta `rollback()` para revertir los cambios incluidos en la transacción.
 
-## 6. Capa de controlador
+Este procedimiento mantiene relacionados el detalle recibido, el lote de inventario y el movimiento de entrada del Kardex.
 
-### `RecepcionController.java`
+## 6. Controlador: `RecepcionController.java`
 
-Actúa como intermediario entre la vista y `RecepcionService`.
+Actúa como intermediario entre la interfaz gráfica y `RecepcionService`.
 
-Expone métodos para:
+Expone las operaciones necesarias para:
 
 - Listar compras pendientes.
 - Registrar una recepción.
@@ -125,67 +123,95 @@ Expone métodos para:
 - Recalcular el estado general.
 - Completar una recepción y registrar el inventario y el Kardex.
 
-El controlador delega estas operaciones al servicio, manteniendo separada la lógica de la interfaz gráfica.
+El controlador delega estas operaciones al servicio, manteniendo separada la lógica de la interfaz.
 
-## 7. Capa de vista
+## 7. Interfaz gráfica: `RecepcionPanel.java`
 
-### `RecepcionPanel.java`
-
-Es la interfaz gráfica utilizada para gestionar las recepciones.
+Es la interfaz utilizada para gestionar las recepciones mediante componentes Swing.
 
 Sus principales funciones son:
 
-- Mostrar las compras pendientes en una lista desplegable.
-- Presentar la fecha de compra y el proveedor seleccionado.
-- Mostrar los productos con información de lote, nombre, categoría, marca, cantidad, vencimiento, estante, nivel y estado.
+- Mostrar las compras pendientes en una lista de selección.
+- Presentar la fecha de compra y el proveedor.
+- Mostrar los productos asociados a la compra.
+- Presentar información del lote, producto, categoría, marca, cantidad, vencimiento, ubicación y estado.
 - Filtrar los productos por texto y estado.
-- Seleccionar un producto para revisar sus datos.
-- Registrar una observación cuando existe una incidencia.
-- Corregir un producto observado.
-- Completar la recepción de un producto.
-- Actualizar la interfaz después de las operaciones.
+- Seleccionar productos para revisar sus datos.
+- Registrar observaciones cuando existen incidencias.
+- Corregir productos observados.
+- Completar la recepción de los productos.
+- Actualizar la información de la interfaz después de las operaciones.
 
-### 7.1. Observar un producto
+### 7.1. Lectura de códigos de barras
 
-El usuario selecciona un producto, registra una observación y especifica una cantidad recibida válida. El sistema guarda el detalle con estado `Observada` y actualiza el estado general de la recepción.
+El módulo incorpora un lector de códigos de barras para facilitar la identificación de los productos durante la recepción.
 
-No se registra el ingreso de inventario mediante esta operación.
+El código leído permite localizar el producto correspondiente y agilizar su selección y verificación frente a los artículos incluidos en la compra.
 
-### 7.2. Corregir un producto observado
+Esta funcionalidad complementa la selección desde la interfaz y facilita el trabajo durante la revisión física de la mercadería.
 
-La corrección está habilitada únicamente para el rol `Administrador`.
+### 7.2. Observación de productos
 
-El sistema permite devolver el detalle observado al estado `Pendiente`, elimina la observación y la fecha de confirmación, y conserva la cantidad previamente observada. El producto debe confirmarse posteriormente para completar su recepción.
+Cuando se detecta una incidencia, el usuario puede seleccionar el producto, registrar la cantidad recibida y describir la observación correspondiente.
 
-### 7.3. Completar un producto
+El sistema registra el detalle con estado `Observada` y actualiza el estado general de la recepción.
 
-El sistema verifica que el producto esté seleccionado y que no tenga una observación pendiente de corrección. Luego registra la recepción, crea el inventario y genera el movimiento de entrada en el Kardex.
+Una observación no confirma el ingreso del producto al inventario.
 
-Al finalizar correctamente, la vista actualiza la tabla y la lista de compras pendientes.
+### 7.3. Corrección de productos observados
+
+La interfaz permite corregir los detalles que fueron registrados con observaciones, de acuerdo con los permisos establecidos para el usuario.
+
+La corrección devuelve el detalle al estado `Pendiente`, elimina la observación y permite continuar con la revisión y confirmación del producto.
+
+### 7.4. Completar la recepción
+
+Cuando el producto está listo para confirmarse, el usuario completa la operación.
+
+El sistema registra el inventario y el movimiento de entrada en Kardex mediante el servicio correspondiente. Si la operación termina correctamente, actualiza la tabla y la lista de compras pendientes.
 
 ## 8. Estados de recepción
 
 Los estados utilizados por el módulo son:
 
-- **Pendiente:** todavía existen detalles que no se han completado.
-- **Observada:** al menos un detalle presenta una incidencia.
-- **Completada:** todos los detalles existentes están completados.
+- **Pendiente:** existen detalles que todavía no se han completado.
+- **Observada:** al menos un detalle presenta una incidencia registrada.
+- **Completada:** todos los detalles de la recepción se encuentran completados.
 
-El estado general se actualiza a partir del estado de los detalles. Si existe algún detalle `Observada`, la recepción general queda `Observada`. Si no hay observaciones, pero quedan detalles sin completar, queda `Pendiente`. Si todos los detalles existentes están completados, queda `Completada`.
+El estado general se actualiza según la situación de los detalles asociados.
 
 ## 9. Flujo general del proceso
 
-1. El usuario selecciona una compra pendiente.
-2. El sistema muestra los productos de esa compra.
-3. El usuario selecciona un producto y revisa su cantidad y demás datos.
-4. Si detecta una incidencia, registra una observación.
-5. Si la observación necesita corrección, un administrador devuelve el detalle a estado pendiente.
-6. Cuando el producto está listo para confirmarse, el usuario completa su recepción.
-7. El servicio registra el inventario y el movimiento de entrada en el Kardex dentro de una transacción.
-8. El sistema actualiza el estado general y refresca la interfaz.
+1. El usuario ingresa al módulo Recepción.
+2. Selecciona una compra pendiente.
+3. El sistema muestra los productos incluidos en esa compra.
+4. El usuario identifica y verifica los productos, utilizando el lector de códigos de barras cuando corresponde.
+5. Si detecta una incidencia, registra una observación.
+6. Si es necesario, corrige el detalle observado.
+7. Cuando el producto está listo, confirma su recepción.
+8. El servicio registra el lote en Inventario y el movimiento de entrada en Kardex.
+9. El sistema actualiza el estado de la recepción y refresca la interfaz.
 
-## 10. Resultado del módulo
+## 10. Integración con otros módulos
 
-El módulo de Recepción vincula la compra con la entrada física de los productos. Permite controlar las incidencias, mantener un registro de las cantidades recibidas y reflejar los ingresos en el inventario y el Kardex.
+- **Compras:** proporciona la información de la adquisición y los detalles que deben recibirse.
+- **Productos:** permite identificar los artículos incluidos en la compra.
+- **Proveedores:** proporciona la información del proveedor asociado.
+- **Inventario:** recibe los lotes y las cantidades confirmadas.
+- **Kardex:** registra los movimientos de entrada generados por la recepción.
+- **Usuarios y sesión:** identifican al usuario responsable de la operación.
 
-De esta manera, se mantiene la trazabilidad entre la compra realizada, su recepción y el movimiento de inventario generado.
+## 11. Consideraciones técnicas
+
+- La recepción se relaciona con la compra mediante `idCompra`.
+- Cada detalle de recepción se relaciona con un detalle de compra.
+- La cantidad recibida se registra de forma independiente de la cantidad adquirida.
+- Los productos observados no generan el ingreso de inventario hasta que se completa correctamente su recepción.
+- El registro de inventario, la actualización del detalle y el movimiento de Kardex se coordinan mediante una transacción.
+- El lector de códigos de barras facilita la identificación, mientras que la información de la compra permite verificar los productos que deben recibirse.
+
+## 12. Resultado del módulo
+
+El módulo de Recepción controla el ingreso físico de los productos adquiridos por la ferretería. Permite identificar artículos mediante códigos de barras, registrar incidencias, corregir observaciones y confirmar las cantidades recibidas.
+
+Su integración con Inventario y Kardex mantiene la trazabilidad entre la compra, la recepción física, el lote generado y el movimiento de entrada registrado.

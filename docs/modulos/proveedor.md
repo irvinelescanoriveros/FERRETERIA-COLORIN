@@ -2,17 +2,20 @@
 
 ## 1. Descripción general
 
-El módulo de Proveedores permite registrar, consultar, actualizar, buscar y eliminar lógicamente la información de las empresas proveedoras de la ferretería. Está desarrollado en Java con Swing y utiliza MySQL para almacenar los datos en la tabla `Proveedor` de la base de datos `bd_colorin`.
+El módulo de Proveedores permite registrar, consultar, actualizar, buscar y gestionar el estado de las empresas proveedoras de la ferretería.
 
-La implementación utiliza una arquitectura por capas que separa la representación de los datos, el acceso a la base de datos, la lógica de servicio, el control de las operaciones y la interfaz gráfica.
+Está desarrollado en Java Swing y utiliza MySQL para almacenar la información en la tabla `Proveedor` de la base de datos `bd_colorin`.
+
+La implementación utiliza una arquitectura por capas que separa el modelo, el acceso a datos, el servicio, el controlador y la interfaz gráfica.
 
 ## 2. Modelo: `Proveedor.java`
 
 **Paquete:** `pe.ferreteria.modelo`
 
-La clase `Proveedor` representa la información de cada proveedor.
+Representa la información de cada proveedor.
 
-**Atributos:**
+Sus principales atributos son:
+
 - `idProveedor`: identificador del proveedor.
 - `empresa`: nombre de la empresa.
 - `ruc`: número de RUC.
@@ -20,64 +23,88 @@ La clase `Proveedor` representa la información de cada proveedor.
 - `telefono`: teléfono de contacto.
 - `correo`: correo electrónico.
 - `direccion`: dirección del proveedor.
-- `activo`: estado de actividad del registro.
+- `activo`: indica si el proveedor se encuentra activo o inactivo.
 
-Dispone de un constructor vacío, un constructor con todos los atributos y métodos *getters* y *setters*. Su función es representar los datos; no ejecuta consultas SQL ni implementa validaciones de negocio.
+Incluye constructores, getters y setters para gestionar sus atributos.
 
 ## 3. Acceso a datos: `ProveedorDAO.java`
 
 **Paquete:** `pe.ferreteria.dao`
 
-La clase `ProveedorDAO` implementa las operaciones de persistencia sobre la tabla `Proveedor` mediante `ConexionBD`, `PreparedStatement` y `ResultSet`.
+Gestiona las operaciones de persistencia sobre la tabla `Proveedor` mediante JDBC, utilizando `PreparedStatement` y `ResultSet`.
 
 Sus principales métodos son:
 
-- `insertar()`: registra un proveedor con sus datos y estado de actividad.
-- `listar()`: recupera los proveedores activos, ordenados por identificador.
-- `actualizar()`: modifica los datos del proveedor seleccionado.
-- `eliminar()`: realiza una eliminación lógica estableciendo `activo = false`.
-- `existeRuc()`: comprueba si otro proveedor activo tiene el mismo RUC, excluyendo el identificador indicado.
+- `insertar()`: registra un nuevo proveedor.
+- `listar()`: obtiene únicamente los proveedores activos.
+- `listarTodos()`: obtiene los proveedores activos e inactivos.
+- `actualizar()`: modifica la información de un proveedor.
+- `cambiarEstado()`: actualiza el campo `activo` para activar o desactivar un proveedor.
+- `existeRuc()`: verifica si un RUC ya está registrado, considerando el identificador indicado.
 
-Las consultas parametrizadas utilizan `PreparedStatement` y los recursos se cierran mediante `try-with-resources`.
-
-**Manejo de errores:** las operaciones de inserción, actualización, eliminación y consulta de existencia devuelven `false` ante una excepción SQL. El listado imprime la excepción y devuelve la lista recopilada, que puede estar vacía o incompleta.
+Las consultas utilizan parámetros para evitar concatenar directamente los valores recibidos en las sentencias SQL.
 
 ## 4. Servicio: `ProveedorService.java`
 
 **Paquete:** `pe.ferreteria.servicio`
 
-La clase `ProveedorService` crea una instancia de `ProveedorDAO` y delega en ella las operaciones de registro, listado, actualización, eliminación y comprobación de existencia del RUC.
+Actúa como intermediario entre el controlador y el DAO.
 
-En el código revisado, el servicio no incorpora validaciones de negocio adicionales; funciona como intermediario entre el controlador y la capa de acceso a datos.
+Sus responsabilidades incluyen:
+
+- Registrar proveedores.
+- Consultar proveedores activos.
+- Consultar todos los proveedores, incluidos los inactivos.
+- Actualizar información.
+- Cambiar el estado de un proveedor.
+- Verificar la existencia de un RUC.
+
+También valida que el identificador sea válido antes de solicitar un cambio de estado.
 
 ## 5. Controlador: `ProveedorController.java`
 
 **Paquete:** `pe.ferreteria.controlador`
 
-La clase `ProveedorController` crea una instancia de `ProveedorService` y expone los métodos que utiliza la interfaz gráfica:
+Conecta la interfaz gráfica con la capa de servicio.
 
-- `registrar(Proveedor proveedor)`.
-- `listar()`.
-- `actualizar(Proveedor proveedor)`.
-- `eliminar(int idProveedor)`.
-- `existeRuc(String ruc, int idProveedor)`.
+Expone los métodos utilizados por la vista:
 
-El controlador delega las operaciones al servicio y no ejecuta directamente sentencias SQL.
+- `registrar()`
+- `listar()`
+- `listarTodos()`
+- `actualizar()`
+- `cambiarEstado()`
+- `existeRuc()`
+
+El controlador delega las operaciones al servicio y no ejecuta directamente consultas SQL.
 
 ## 6. Interfaz gráfica: `ProveedorPanel.java`
 
 **Paquete:** `pe.ferreteria.vista`
 
-La clase `ProveedorPanel` implementa la interfaz del módulo mediante componentes Swing. Utiliza `ProveedorController` para ejecutar las operaciones y presenta los datos en una tabla.
+Implementa la pantalla de gestión de proveedores mediante componentes Swing.
 
 ### Funcionalidades
 
-- **Listado:** muestra el identificador, empresa, RUC, contacto, teléfono, correo y dirección de los proveedores activos.
-- **Registro:** valida los campos y comprueba si el RUC ya pertenece a otro proveedor activo antes de solicitar el registro.
-- **Edición:** permite modificar los datos del proveedor seleccionado. Al seleccionarlo, los campos de empresa y RUC quedan bloqueados en el formulario.
-- **Eliminación:** solicita confirmación y llama al controlador para desactivar el registro.
-- **Búsqueda:** filtra los proveedores por empresa, RUC, contacto, teléfono, correo o dirección.
-- **Limpieza:** vacía los campos, deselecciona la tabla y permite recuperar el listado completo.
+- **Registro:** permite ingresar los datos de una nueva empresa proveedora.
+- **Listado:** muestra los proveedores en una tabla con sus datos y una columna adicional de Estado.
+- **Edición:** permite actualizar la información del proveedor seleccionado. Los campos Empresa y RUC quedan bloqueados durante la edición.
+- **Búsqueda:** permite buscar por empresa, RUC, contacto, teléfono, correo o dirección.
+- **Filtro por estado:** permite seleccionar entre Todos, Activos e Inactivos.
+- **Cambio de estado:** permite desactivar proveedores activos y reactivar proveedores inactivos.
+- **Limpieza:** permite limpiar los campos y recuperar el listado.
+
+### Gestión del estado
+
+La eliminación física fue reemplazada por la gestión del estado del proveedor.
+
+El botón cambia su texto según el estado del registro seleccionado:
+
+- **Desactivar:** cambia el estado de Activo a Inactivo.
+- **Activar:** cambia el estado de Inactivo a Activo.
+- **Cambiar estado:** aparece cuando no hay un proveedor seleccionado.
+
+Antes de realizar el cambio, la interfaz solicita confirmación. Si la operación se completa correctamente, actualiza la tabla y limpia la selección.
 
 ### Validaciones del formulario
 
@@ -86,36 +113,30 @@ La clase `ProveedorPanel` implementa la interfaz del módulo mediante componente
 - El contacto es obligatorio.
 - El teléfono es obligatorio y solo puede contener números.
 - La dirección es obligatoria.
-- El correo es opcional.
-
-La interfaz realiza estas validaciones antes de solicitar el registro o la actualización.
+- El correo electrónico es opcional.
+- Antes del registro, se comprueba que no exista otro proveedor con el mismo RUC.
 
 ## 7. Estructura de la base de datos
 
 La tabla `Proveedor` pertenece a la base de datos `bd_colorin`.
 
-| Campo | Tipo | Restricción o función |
-|---|---|---|
-| `id_proveedor` | `INT` | Clave primaria autoincremental. |
-| `empresa` | `VARCHAR(150)` | Obligatorio. |
-| `ruc` | `CHAR(11)` | Obligatorio y único. |
-| `contacto` | `VARCHAR(100)` | Opcional en SQL. |
-| `telefono` | `VARCHAR(15)` | Opcional en SQL. |
-| `correo` | `VARCHAR(100)` | Opcional. |
-| `direccion` | `VARCHAR(150)` | Opcional en SQL. |
-| `activo` | `TINYINT(1)` | Obligatorio, con valor predeterminado `1`. |
+| Campo | Función |
+|---|---|
+| `id_proveedor` | Identificador principal del proveedor. |
+| `empresa` | Nombre de la empresa proveedora. |
+| `ruc` | Número de RUC. |
+| `contacto` | Persona de contacto. |
+| `telefono` | Teléfono de contacto. |
+| `correo` | Correo electrónico. |
+| `direccion` | Dirección del proveedor. |
+| `activo` | Estado del registro: activo o inactivo. |
 
-Aunque algunos campos permiten valores nulos en la base de datos, la interfaz exige que se ingresen empresa, contacto, teléfono y dirección.
+El campo `activo` permite conservar los registros y controlar su disponibilidad sin eliminarlos físicamente de la base de datos.
 
-## 8. Observaciones técnicas
+## 8. Resultado del módulo
 
-1. **RUC único:** MySQL aplica la restricción `UNIQUE` a todos los registros, incluidos los inactivos. Por ello, un RUC perteneciente a un proveedor eliminado lógicamente puede impedir el registro de otro proveedor con el mismo número.
-2. **Actualización:** `actualizar()` no comprueba directamente la existencia de un RUC duplicado ni limita la actualización a proveedores activos.
-3. **Errores en la consulta de existencia:** `existeRuc()` devuelve `false` si ocurre un error SQL. Esto puede confundirse con la ausencia de un RUC duplicado.
-4. **Configuración de conexión:** `ConexionBD` centraliza la conexión con MySQL. Las credenciales deben mantenerse fuera del código fuente público y no incluirse en la documentación.
+El módulo permite administrar la información de los proveedores y controlar su estado mediante una gestión de activación y desactivación.
 
-## 9. Resultado del módulo
+La tabla muestra el estado de cada proveedor y permite filtrar los registros por Todos, Activos e Inactivos. De esta manera, se conserva el historial de proveedores registrados y se facilita su consulta y reactivación cuando sea necesario.
 
-El módulo de Proveedores implementa las operaciones de registro, listado, actualización, búsqueda y eliminación lógica mediante una arquitectura por capas. La interfaz aplica validaciones de entrada y el DAO realiza las operaciones persistentes sobre MySQL.
-
-La documentación se basa en los archivos Java y en la definición SQL compartidos. No implica que se hayan ejecutado pruebas funcionales de todas las operaciones ni que se hayan verificado los eventos internos de todos los componentes gráficos.
+La arquitectura por capas mantiene separadas las responsabilidades de presentación, control, lógica de servicio y persistencia.

@@ -20,6 +20,17 @@ El sistema cuenta con tres roles: Administrador, Vendedor y Almacén. Cada usuar
 
 La ventana principal muestra el nombre del usuario y su rol. Para acceder a una función, seleccionar el módulo correspondiente.
 
+### 2.1. Mi cuenta
+
+Todos los usuarios, sea cual sea su rol, pueden gestionar su propia cuenta con la opción **MI CUENTA** de la ventana principal.
+
+1. Presionar **MI CUENTA**.
+2. Revisar o actualizar los datos personales permitidos.
+3. Para cambiar la contraseña, ingresar la nueva contraseña y confirmarla.
+4. Guardar los cambios.
+
+La contraseña se almacena cifrada y no se muestra en pantalla. No se debe compartir con otras personas.
+
 ## 3. Manual del Administrador
 
 El Administrador tiene acceso a todos los módulos y puede supervisar las operaciones del sistema.
@@ -40,9 +51,9 @@ Si la categoría o marca todavía no existe, utilizar el botón **(+)** correspo
 **Modificar o desactivar un producto:**
 1. Buscar y seleccionar el producto en la tabla.
 2. Modificar los datos necesarios y presionar **Editar**.
-3. Para desactivarlo, seleccionarlo y presionar **Eliminar**.
+3. Para desactivarlo, seleccionarlo y presionar **Desactivar**. Para volver a habilitarlo, seleccionarlo y presionar **Activar**.
 
-La eliminación es lógica: el producto queda inactivo y no se borra físicamente de la base de datos.
+La desactivación es lógica: el producto queda inactivo, se indica en la columna **Estado** y no se borra físicamente de la base de datos.
 
 ### 3.2. Categorías y marcas
 
@@ -52,7 +63,9 @@ Se administran desde la interfaz de Productos.
 2. Ingresar el nombre.
 3. Presionar **Guardar**.
 
-Los registros también pueden desactivarse mediante eliminación lógica, según las opciones disponibles.
+Para modificar una categoría o una marca, seleccionarla en la lista, presionar **Editar**, cambiar el nombre y guardar.
+
+Los registros también pueden desactivarse mediante baja lógica, según las opciones disponibles.
 
 ### 3.3. Proveedores
 
@@ -61,7 +74,7 @@ Permite mantener los datos de las empresas que abastecen a la ferretería.
 1. Ingresar empresa, RUC, dirección, contacto, correo y teléfono.
 2. Presionar **Guardar**.
 3. Para modificar información, buscar y seleccionar al proveedor, cambiar los datos y presionar **Editar**.
-4. Para desactivarlo, seleccionarlo y presionar **Eliminar**.
+4. Para desactivarlo, seleccionarlo y presionar **Desactivar**. Para volver a habilitarlo, presionar **Activar**. El estado se muestra en la columna **Estado**.
 
 Los proveedores deben estar registrados antes de utilizarlos en una compra.
 
@@ -75,9 +88,9 @@ Permite administrar los datos de los clientes.
 4. Completar los datos de contacto disponibles.
 5. Presionar **Guardar**.
 
-Para actualizar información, seleccionar al cliente de la tabla y utilizar **Editar**. Para desactivarlo, utilizar **Eliminar**.
+Para actualizar información, seleccionar al cliente de la tabla y utilizar **Editar**. Para desactivarlo, utilizar **Desactivar**, y para volver a habilitarlo, **Activar**; el estado se muestra en la columna **Estado**.
 
-El cliente **Consumidor Final** puede utilizarse en las ventas cuando no se selecciona un cliente específico.
+El cliente **Consumidor Final** se utiliza por defecto en las ventas cuando no se selecciona un cliente específico.
 
 ### 3.5. Usuarios
 
@@ -87,7 +100,7 @@ Permite gestionar las cuentas de acceso al sistema.
 - Consultar las cuentas existentes.
 - Actualizar los datos permitidos.
 - Cambiar contraseñas.
-- Desactivar cuentas que ya no deban utilizar el sistema.
+- Desactivar con **Desactivar** las cuentas que ya no deban utilizar el sistema, y volver a habilitarlas con **Activar**.
 
 Los permisos dependen del rol asignado: Administrador, Vendedor o Almacén.
 
@@ -98,7 +111,7 @@ Permite registrar las compras efectuadas a los proveedores.
 1. Seleccionar un proveedor previamente registrado.
 2. Verificar los datos del proveedor que se muestran automáticamente.
 3. Confirmar la fecha e ingresar el número del comprobante.
-4. Seleccionar un producto previamente registrado.
+4. Presionar **Elegir producto** y, en la ventana de búsqueda, seleccionar un producto previamente registrado.
 5. Ingresar la cantidad y el precio de compra.
 6. Indicar la fecha de vencimiento cuando corresponda o marcar **Sin vencimiento**.
 7. Agregar el producto al resumen.
@@ -106,7 +119,7 @@ Permite registrar las compras efectuadas a los proveedores.
 9. Revisar los subtotales y el total.
 10. Presionar **Registrar compra**.
 
-El botón **Actualizar** permite recargar las opciones de proveedores y productos disponibles.
+El botón **Actualizar** permite recargar las opciones de proveedores disponibles.
 
 **Importante:** registrar una compra no aumenta directamente las existencias. El ingreso al inventario se realiza mediante el módulo Recepción.
 
@@ -116,7 +129,7 @@ Permite verificar la mercadería que llega de una compra.
 
 1. Seleccionar el comprobante de compra.
 2. Revisar el proveedor, la fecha y los productos asociados.
-3. Seleccionar el producto o lote que se va a verificar.
+3. Seleccionar el producto o lote que se va a verificar. También puede localizarse con **Buscar Producto** o presionando **Escanear código** y leyendo el código de barras con el escáner.
 4. Comparar la cantidad registrada con la mercadería recibida físicamente.
 
 **Si la mercadería está conforme:**
@@ -177,6 +190,8 @@ Permite registrar ventas, calcular importes, controlar existencias y generar com
 El sistema calcula los importes aplicables, incluido el IGV del 18 %, y registra la venta.
 
 Si no hay una caja abierta, el sistema solicitará abrirla antes de continuar con el cobro.
+
+Si no se elige un cliente, la venta se registra a nombre de **Consumidor Final**.
 
 **Después de confirmar la venta:**
 - Se descuenta el stock de los lotes correspondientes.
@@ -299,14 +314,14 @@ Puede consultar las existencias por lote, los precios y otros datos disponibles,
 
 ### 4.3. Clientes
 
-El Vendedor puede registrar y editar clientes, pero no eliminarlos.
+El Vendedor puede registrar y editar clientes, pero no desactivarlos ni reactivarlos.
 
 1. Seleccionar **Persona Natural** o **Persona Jurídica**.
 2. Completar los campos correspondientes.
 3. Presionar **Guardar** para registrar un cliente.
 4. Para modificarlo, seleccionarlo de la tabla, actualizar los datos permitidos y presionar **Editar**.
 
-La opción **Eliminar** no está habilitada para el Vendedor.
+Las opciones **Desactivar** y **Activar** no están habilitadas para el Vendedor.
 
 ### 4.4. Kardex
 
@@ -360,7 +375,7 @@ Antes de registrar compras de productos nuevos, verificar que estén registrados
 2. Si la categoría o marca no existe, utilizar el botón **(+)** correspondiente.
 3. Presionar **Guardar**.
 
-Para editar o desactivar un producto, buscarlo en la tabla y utilizar **Editar** o **Eliminar**, según corresponda.
+Para editar o desactivar un producto, buscarlo en la tabla y utilizar **Editar**, **Desactivar** o **Activar**, según corresponda.
 
 ### 5.2. Categorías y marcas
 
@@ -370,6 +385,8 @@ Estas opciones se administran desde Productos.
 2. Ingresar el nombre.
 3. Presionar **Guardar**.
 
+Para modificar una categoría o una marca, seleccionarla, presionar **Editar** y guardar el cambio.
+
 ### 5.3. Proveedores
 
 Almacén puede registrar, editar y desactivar proveedores.
@@ -377,13 +394,13 @@ Almacén puede registrar, editar y desactivar proveedores.
 1. Ingresar empresa, RUC, contacto, teléfono, correo y dirección.
 2. Presionar **Guardar**.
 3. Para modificar un proveedor, seleccionarlo de la tabla y presionar **Editar**.
-4. Para desactivarlo, seleccionarlo y presionar **Eliminar**.
+4. Para desactivarlo, seleccionarlo y presionar **Desactivar**. Para volver a habilitarlo, presionar **Activar**.
 
 Registrar los proveedores antes de utilizarlos en Compras.
 
 ### 5.4. Compras
 
-Seguir el procedimiento de la sección **3.6. Compras**. Almacén debe seleccionar el proveedor y los productos registrados, ingresar el comprobante, cantidades, precios y vencimientos, añadir los productos al resumen y revisar el total antes de registrar la compra.
+Seguir el procedimiento de la sección **3.6. Compras**. Almacén debe seleccionar el proveedor, elegir los productos registrados con el botón **Elegir producto**, ingresar el comprobante, cantidades, precios y vencimientos, añadir los productos al resumen y revisar el total antes de registrar la compra.
 
 Después de registrar la compra, se debe realizar la recepción de la mercadería. La compra registrada todavía no representa stock disponible.
 
@@ -393,7 +410,7 @@ La recepción debe realizarse verificando la mercadería física.
 
 1. Seleccionar el comprobante de compra.
 2. Revisar los productos y lotes asociados.
-3. Seleccionar el producto que se va a verificar.
+3. Seleccionar el producto que se va a verificar, con **Buscar Producto** o con el botón **Escanear código**.
 4. Comparar las cantidades y revisar el estado de la mercadería.
 
 Si todo está conforme, presionar **Completar / Recibido** para registrar el ingreso.

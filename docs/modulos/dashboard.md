@@ -1,32 +1,34 @@
-# Arquitectura del Módulo Dashboard – Ferretería Colorín
+# Módulo Dashboard — Ferretería Colorín
 
 ## 1. Descripción general
 
-El módulo Dashboard permite visualizar y analizar la información comercial de Ferretería Colorín. Reúne datos de ventas, vendedores y productos para facilitar el seguimiento de los resultados del negocio.
+El módulo Dashboard permite visualizar y analizar la información comercial y operativa de Ferretería Colorín. Reúne datos de ventas, vendedores, productos e inventario para facilitar el seguimiento de los resultados del negocio y apoyar la toma de decisiones.
 
-Utiliza la información registrada en la base de datos existente, sin necesitar una tabla propia para el Dashboard.
+Utiliza la información almacenada en la base de datos del sistema y no necesita una tabla propia para guardar sus indicadores.
 
 ## 2. Arquitectura del módulo
 
 El módulo sigue una arquitectura por capas:
 
-- **Modelo (`Dashboard.java`):** representa la información de ventas, productos, usuarios, costos, importes y ganancias.
-- **DAO (`DashboardDAO.java`):** consulta la base de datos y obtiene los datos de las ventas y sus detalles.
-- **Servicio (`DashboardService.java`):** procesa los datos y genera los gráficos estadísticos.
-- **Controlador (`DashboardController.java`):** conecta la vista con los servicios del Dashboard.
-- **Vista (`DashboardPanel.java`):** muestra los indicadores, las tablas, los gráficos, los filtros y las opciones para generar reportes.
+| Capa | Clase | Responsabilidad |
+|---|---|---|
+| Modelo | `Dashboard.java` | Representa la información utilizada en los indicadores. |
+| DAO | `DashboardDAO.java` | Consulta la base de datos y obtiene los datos comerciales. |
+| Servicio | `DashboardService.java` | Procesa la información y prepara los gráficos estadísticos. |
+| Controlador | `DashboardController.java` | Conecta la vista con los servicios del Dashboard. |
+| Vista | `DashboardPanel.java` | Presenta indicadores, tablas, gráficos, filtros y reportes. |
 
 ### Servicio de reportes gerenciales
 
-El módulo también utiliza `ReporteGerencialService.java`, que reúne información de los servicios de Ventas, Inventario y Kardex para preparar los datos de los reportes gerenciales.
+El módulo también utiliza `ReporteGerencialService.java`, que reúne información de los servicios de Ventas, Inventario y Kardex para preparar los reportes gerenciales.
 
-La clase `DatosReporteGerencial.java` contiene los indicadores y las listas de información que utilizan los generadores PDF.
+La clase `DatosReporteGerencial.java` contiene los indicadores y las listas de información utilizadas por los generadores PDF.
 
 ## 3. Funcionalidades principales
 
 ### 3.1. Resumen general
 
-Muestra indicadores comerciales:
+Presenta indicadores comerciales para conocer el comportamiento de las ventas:
 
 - Total vendido.
 - Cantidad de ventas realizadas.
@@ -36,30 +38,40 @@ Muestra indicadores comerciales:
 
 ### 3.2. Historial de ventas
 
-Presenta las ventas agrupadas por comprobante, mostrando la fecha, el vendedor, el costo, el importe vendido y la ganancia.
+Presenta las ventas agrupadas por comprobante y muestra información como:
+
+- Fecha de la operación.
+- Vendedor responsable.
+- Costo.
+- Importe vendido.
+- Ganancia.
 
 Permite filtrar el historial por día, mes, año y usuario, además de consultar el detalle de una venta seleccionada.
 
 ### 3.3. Rendimiento de vendedores
 
-Muestra información agrupada por vendedor, incluyendo la cantidad de registros de venta contabilizados, el importe vendido y la ganancia.
+Muestra información agrupada por vendedor, incluyendo la cantidad de ventas contabilizadas, el importe vendido y la ganancia correspondiente.
+
+Esta información facilita la comparación del desempeño comercial de los usuarios.
 
 ### 3.4. Productos más vendidos
 
-Identifica los productos con mayor cantidad de unidades vendidas y muestra el importe correspondiente. La información se ordena principalmente por cantidad vendida.
+Identifica los productos con mayor cantidad de unidades vendidas y presenta los importes correspondientes.
+
+La información se organiza principalmente según la cantidad de unidades comercializadas.
 
 ### 3.5. Gráficos estadísticos
 
-El módulo genera dos gráficos:
+El módulo presenta gráficos generados con JFreeChart:
 
-- **Ventas semanales:** presenta las ventas de lunes a sábado para la semana seleccionada.
+- **Ventas semanales:** muestra el comportamiento de las ventas de lunes a sábado para la semana seleccionada.
 - **Ventas mensuales:** agrupa las ventas del mes por semanas.
 
-Los gráficos se generan con la biblioteca JFreeChart.
+Los gráficos permiten observar de forma visual la evolución de las operaciones comerciales.
 
 ### 3.6. Detalle de venta
 
-Permite consultar información de una venta, incluyendo:
+Permite consultar información ampliada de una venta:
 
 - Fecha y hora.
 - Comprobante y vendedor.
@@ -69,36 +81,75 @@ Permite consultar información de una venta, incluyendo:
 - Subtotal, IGV y total.
 - Método de pago, monto recibido y vuelto.
 
-También permite abrir el PDF existente de la venta, cuando corresponde.
+También permite abrir el comprobante PDF existente de la operación cuando corresponde.
 
 ## 4. Reportes gerenciales en PDF
 
-El Dashboard permite generar reportes gerenciales diarios, mensuales y anuales, aplicando los filtros disponibles.
+El Dashboard permite generar reportes gerenciales diarios, mensuales y anuales, utilizando los filtros disponibles.
 
-El servicio de reportes reúne información de las siguientes áreas:
+El servicio de reportes reúne información de distintas áreas del sistema:
 
-- **Ventas:** indicadores comerciales, detalle de ventas, productos más vendidos, rendimiento de vendedores y métodos de pago.
-- **Inventario:** stock defectuoso actual y rotación de productos.
-- **Kardex:** información sobre mermas registradas.
+### Ventas
 
-El reporte diario revisado incluye un resumen ejecutivo, detalle de ventas, productos más vendidos, rendimiento de vendedores cuando se consulta a todos los usuarios, métodos de pago, mermas, stock defectuoso y productos con baja o nula rotación.
+- Indicadores comerciales.
+- Detalle de ventas.
+- Productos más vendidos.
+- Rendimiento de vendedores.
+- Métodos de pago.
 
-Los archivos PDF se generan en carpetas organizadas por año dentro de `reportes`.
+### Inventario
+
+- Stock defectuoso actual.
+- Rotación de productos.
+- Artículos con baja o nula rotación.
+
+### Kardex
+
+- Información de mermas registradas.
+- Productos y marcas involucrados.
+- Motivos, cantidades y costos relacionados.
+
+Los reportes presentan la información correspondiente al periodo consultado y se generan en formato PDF.
+
+Los archivos se organizan en carpetas por año dentro del directorio `reportes`.
 
 ## 5. Tecnologías utilizadas
 
-- Java y Swing para la aplicación de escritorio.
-- MySQL para consultar la información registrada.
-- JFreeChart para los gráficos estadísticos.
-- OpenPDF para generar los reportes gerenciales en PDF.
+- **Java:** lenguaje de programación del módulo.
+- **Swing:** interfaz gráfica de la aplicación de escritorio.
+- **MySQL:** almacenamiento y consulta de la información.
+- **JFreeChart:** generación de gráficos estadísticos.
+- **OpenPDF:** generación de reportes gerenciales en PDF.
 
-## 6. Verificaciones técnicas pendientes
+## 6. Integración con otros módulos
 
-Antes de considerar el módulo completamente revisado, se deben corregir dos detalles identificados en `DashboardPanel.java`:
+- **Ventas:** proporciona las operaciones comerciales, los comprobantes y los datos utilizados en los indicadores.
+- **Inventario:** proporciona información de existencias, productos defectuosos y rotación.
+- **Kardex:** proporciona los movimientos y datos relacionados con las mermas.
+- **Usuarios:** permite agrupar y consultar el rendimiento de los vendedores.
+- **Productos:** proporciona los datos descriptivos de los artículos comercializados.
 
-1. **Identificador de venta:** al crear la copia agrupada de una venta para el historial, se debe copiar también `idVenta`. De lo contrario, la consulta del detalle podría utilizar el identificador `0`.
-2. **Panel de resumen:** el resumen de importes y el panel de botones se agregan a la misma región inferior del `BorderLayout`. Se deben organizar dentro de un panel contenedor para que ambos permanezcan visibles.
+## 7. Flujo general del módulo
 
-## 7. Conclusión
+1. El usuario ingresa al Dashboard.
+2. El controlador solicita la información correspondiente al servicio.
+3. El servicio consulta y procesa los datos mediante los DAO y los servicios relacionados.
+4. La vista presenta los indicadores, tablas y gráficos.
+5. El usuario aplica los filtros disponibles para consultar periodos o usuarios específicos.
+6. Cuando corresponde, el servicio de reportes reúne la información y genera el documento PDF.
 
-El módulo Dashboard centraliza información comercial y de inventario para facilitar el seguimiento de las ventas, el análisis del rendimiento de los vendedores, la identificación de productos más vendidos y la generación de reportes gerenciales. Su diseño por capas permite mantener separadas las consultas, la lógica de procesamiento y la presentación de los resultados.
+## 8. Consideraciones técnicas
+
+- El Dashboard utiliza información registrada por los demás módulos.
+- No administra directamente las ventas ni las existencias.
+- Los indicadores se obtienen mediante consultas a la base de datos.
+- Los filtros permiten consultar información según el periodo y el usuario.
+- Los gráficos se generan mediante JFreeChart.
+- Los reportes gerenciales utilizan la información de Ventas, Inventario y Kardex.
+- La generación de PDF se realiza mediante OpenPDF.
+
+## 9. Resultado del módulo
+
+El módulo Dashboard centraliza información comercial y operativa para facilitar el seguimiento de las ventas, el análisis del rendimiento de los vendedores, la identificación de productos más vendidos y la revisión de las existencias.
+
+Su integración con Ventas, Inventario y Kardex permite presentar una visión general de la actividad de Ferretería Colorín mediante indicadores, gráficos y reportes gerenciales.

@@ -1,148 +1,185 @@
-# Módulo Kardex
+# Módulo Kardex — Ferretería Colorín
 
 ## 1. Descripción general
 
-El módulo Kardex registra y consulta los movimientos de inventario de la Ferretería Colorín. Permite mantener la trazabilidad de las entradas, salidas, ajustes y reversiones, incluyendo las cantidades y los niveles de stock antes y después de cada movimiento.
+El módulo Kardex registra y consulta los movimientos de inventario de Ferretería Colorín. Permite mantener la trazabilidad de las entradas, salidas, ajustes y reversiones, incluyendo las cantidades y los niveles de stock antes y después de cada movimiento.
 
-También permite gestionar productos defectuosos, registrar reposiciones, consultar devoluciones pendientes y generar reportes de mermas.
+También permite gestionar productos defectuosos, registrar reposiciones, consultar devoluciones pendientes y obtener información para los reportes de mermas.
 
 ## 2. Modelo: `Kardex.java`
 
-Representa los movimientos registrados en el Kardex.
+La clase `Kardex` representa cada movimiento registrado en el sistema.
 
 Contiene información relacionada con:
 
-- Identificadores del movimiento, producto, lote de inventario y usuario.
-- Fecha, tipo de movimiento, motivo y cantidad.
+- Identificador del movimiento.
+- Producto, lote de inventario y usuario responsable.
+- Fecha y tipo de movimiento.
+- Motivo y cantidad.
 - Stock normal y defectuoso antes y después del movimiento.
 - Precio unitario y monto total.
-- Tipo e identificador de referencia, comprobante y observación.
+- Tipo e identificador de referencia.
+- Comprobante y observación.
 
-El modelo permite relacionar los movimientos con los productos, lotes y operaciones que los originaron.
+El modelo permite relacionar cada movimiento con el producto, el lote y la operación que lo originó.
 
 ## 3. Acceso a datos: `KardexDAO.java`
 
-Gestiona las operaciones de consulta y registro en la base de datos.
+`KardexDAO` administra las operaciones de consulta y registro de movimientos en la base de datos.
 
-Sus principales funciones son:
+Sus principales responsabilidades son:
 
 - Registrar movimientos utilizando una conexión propia o una conexión transaccional.
-- Consultar el historial y buscar movimientos por identificador, producto o lote.
-- Recuperar información del stock, usuario, comprobante y referencias asociadas.
+- Consultar el historial de movimientos.
+- Buscar movimientos por identificador, producto o lote.
+- Recuperar información de stock, usuario, comprobante y referencias.
 - Consultar cantidades relacionadas con productos defectuosos, retiros, reingresos y reposiciones.
-- Comprobar si una venta ya tiene una reversión registrada para un lote.
-- Obtener reportes de mermas con filtros por fecha y usuario.
-- Generar información gerencial sobre productos, marcas, motivos, cantidades y costos de las mermas.
+- Comprobar si una venta ya cuenta con una reversión registrada para un lote.
+- Obtener información para los reportes de mermas.
+- Consultar información gerencial relacionada con productos, marcas, motivos, cantidades y costos de las mermas.
 
-## 4. Lógica de negocio: `KardexService.java`
+## 4. Servicio: `KardexService.java`
 
-Contiene las operaciones principales del módulo.
+`KardexService` concentra las reglas de negocio y coordina las operaciones del módulo.
 
-### Registro y consulta
-- Registra movimientos del Kardex.
-- Consulta el historial de movimientos por producto y lote.
-- Realiza ajustes manuales del stock normal y registra la diferencia correspondiente.
+### 4.1. Registro y consulta de movimientos
 
-### Reversión de ventas
-- Revierte salidas asociadas a ventas y restaura el stock correspondiente.
-- Registra el movimiento de reversión.
-- Comprueba si la reversión ya existe para evitar repetirla.
+Permite registrar movimientos y consultar el historial por producto y lote.
 
-### Gestión de productos defectuosos
-- Registra productos defectuosos.
-- Permite retirar y reingresar unidades defectuosas.
-- Gestiona reposiciones al cliente, descontando el stock normal y registrando la salida correspondiente.
-- Calcula las unidades pendientes de resolución mediante reposición o devolución de dinero.
+También coordina los ajustes manuales del stock normal, registrando la diferencia y su motivo correspondiente.
 
-### Devolución de dinero
-Registra el movimiento de dinero en Caja y actualiza los totales correspondientes. Esta operación no modifica directamente el Kardex.
+### 4.2. Reversión de ventas
 
-### Reportes
-Proporciona información para los reportes de mermas y consultas relacionadas con los movimientos registrados.
+Permite revertir las salidas de inventario asociadas a una venta.
+
+El proceso restaura el stock de los lotes involucrados y registra el movimiento de reversión en Kardex. También comprueba si ya existe una reversión para evitar que la misma operación se procese nuevamente.
+
+### 4.3. Gestión de productos defectuosos
+
+Permite registrar unidades defectuosas, retirar unidades, reingresarlas al stock normal y gestionar las reposiciones correspondientes.
+
+Las operaciones mantienen el registro de las cantidades y los movimientos generados, facilitando el seguimiento de los productos que presentan incidencias.
+
+### 4.4. Reposición y devolución de dinero
+
+El módulo permite gestionar la resolución de incidencias mediante reposición de productos o devolución monetaria, según corresponda.
+
+La reposición afecta las existencias y genera los movimientos de inventario correspondientes. La devolución monetaria se relaciona con Caja para registrar el movimiento de dinero y actualizar los totales.
+
+### 4.5. Reportes
+
+Proporciona información para las consultas y reportes de mermas, incluyendo datos de productos, marcas, motivos, cantidades y costos.
 
 ## 5. Controlador: `KardexController.java`
 
-Actúa como intermediario entre la vista y el servicio.
+Actúa como intermediario entre la vista y `KardexService`.
 
-Expone las operaciones para:
+Expone las operaciones necesarias para:
 
 - Registrar movimientos y consultar el historial.
-- Revertir ventas y realizar ajustes de stock.
+- Revertir ventas.
+- Realizar ajustes de stock.
 - Gestionar productos defectuosos.
-- Registrar reposiciones y devoluciones de dinero.
+- Registrar reposiciones.
+- Procesar devoluciones de dinero.
 - Consultar cantidades pendientes de resolución.
-- Obtener reportes de mermas.
+- Obtener información para los reportes de mermas.
 
-## 6. Vista: `KardexPanel.java`
+El controlador delega las reglas de negocio al servicio y no ejecuta directamente las consultas SQL.
 
-Proporciona la interfaz gráfica para consultar y gestionar el Kardex.
+## 6. Interfaz gráfica: `KardexPanel.java`
 
-### Historial de movimientos
-Muestra información como fecha, producto, lote, movimiento, motivo, cantidad, stock anterior y posterior, stock defectuoso posterior, origen, comprobante y usuario.
+Proporciona la interfaz para consultar y gestionar los movimientos de inventario.
+
+### 6.1. Historial de movimientos
+
+Presenta información como:
+
+- Fecha.
+- Producto y lote.
+- Tipo de movimiento y motivo.
+- Cantidad.
+- Stock anterior y posterior.
+- Stock defectuoso posterior.
+- Origen de la operación.
+- Comprobante.
+- Usuario responsable.
 
 Incluye búsqueda por producto, lote o comprobante, además de filtros por tipo de movimiento, motivo y usuario.
 
-### Detalle del movimiento
-Permite consultar información ampliada, como precio, monto, descuento y observación. También permite abrir documentos PDF asociados cuando corresponde.
+### 6.2. Detalle del movimiento
 
-### Reversión de ventas
-Permite solicitar la reversión de una venta, validar la información requerida y registrar una observación obligatoria que justifique la operación.
+Permite consultar información ampliada del movimiento, incluyendo precio, monto, descuento y observaciones.
 
-El método `revertirVenta()` solicita confirmación antes de continuar. Se eliminó la comprobación redundante de `JOptionPane.YES_OPTION`, ya que la comprobación anterior con `JOptionPane.OK_OPTION` es suficiente para el tipo de diálogo utilizado.
+También permite abrir los documentos PDF asociados cuando corresponde.
 
-La reversión se procesa mediante el servicio, que restaura el stock correspondiente y registra el movimiento en el Kardex.
+### 6.3. Reversión de ventas
 
-### Productos defectuosos y devoluciones
-Permite registrar unidades defectuosas, validar cantidades y motivos, generar etiquetas PDF y gestionar resoluciones parciales o completas mediante reposición o devolución monetaria.
+Permite seleccionar una venta y solicitar su reversión. Antes de procesar la operación, solicita confirmación y la observación que justifica el procedimiento.
 
-Para la devolución de dinero, permite seleccionar el método de pago: Efectivo, Tarjeta, Transferencia o Yape.
+El servicio coordina la restauración del stock de los lotes y el registro del movimiento de reversión.
 
-También permite consultar documentos PDF asociados a ventas, reversiones y etiquetas de productos defectuosos.
+### 6.4. Productos defectuosos
+
+Permite registrar y consultar unidades defectuosas, gestionar retiros y reingresos, y realizar las operaciones de resolución disponibles.
+
+El módulo también permite generar etiquetas PDF para identificar productos defectuosos.
+
+### 6.5. Reposición y devolución monetaria
+
+Permite gestionar las incidencias mediante reposición o devolución de dinero, según corresponda.
+
+Para las devoluciones monetarias se dispone de la selección del método de pago, que incluye las opciones habilitadas en el sistema, como efectivo, tarjeta, transferencia y Yape.
+
+### 6.6. Resaltado de movimientos recientes
+
+La interfaz facilita la identificación de los movimientos más recientes relacionados con las operaciones de inventario, permitiendo revisar con mayor facilidad los cambios efectuados.
 
 ## 7. Integración con otros módulos
 
-### Recepción e inventario
+### 7.1. Recepción e Inventario
 
-El método `RecepcionService.completarRecepcionConInventarioYKardex()` integra la recepción con el inventario y el Kardex mediante una transacción.
+Cuando se completa una recepción, `RecepcionService.completarRecepcionConInventarioYKardex()` coordina el ingreso del producto al inventario y el registro del movimiento de entrada en Kardex.
 
-El proceso realiza las siguientes operaciones:
+El proceso relaciona la cantidad recibida, el producto, el lote, el proveedor y la compra de origen.
 
-1. Crea el lote de inventario con la cantidad recibida, el proveedor y los precios correspondientes.
-2. Registra o actualiza el detalle de recepción.
-3. Registra un movimiento de entrada por compra, con stock anterior igual a cero y stock posterior igual a la cantidad recibida.
-4. Actualiza el estado de la recepción según sus detalles.
+### 7.2. Ventas
 
-Si ocurre un error durante la transacción, se ejecuta `rollback()` para revertir las operaciones de esa transacción.
+Cuando se registra una venta, el sistema descuenta las cantidades de los lotes correspondientes y registra los movimientos de salida en Kardex.
 
-El precio de venta utilizado en este flujo se calcula aplicando un incremento del 20 % al precio de compra.
+Cuando se realiza una reversión, se registra el movimiento inverso y se restaura el stock correspondiente.
 
-### Ventas
+### 7.3. Inventario
 
-El Kardex registra las salidas relacionadas con las ventas y permite revertirlas cuando corresponde, restaurando el stock asociado a los lotes afectados.
+Las operaciones de ajuste, retiro de defectuosos y reingreso generan los movimientos que permiten mantener el historial de las existencias.
 
-### Caja
+### 7.4. Caja
 
-Las devoluciones de dinero por productos defectuosos se integran con Caja para registrar el movimiento monetario y actualizar sus totales.
+Las devoluciones monetarias se relacionan con Caja para registrar el movimiento de dinero y actualizar los totales correspondientes.
 
-### Productos, marcas y usuarios
+### 7.5. Productos y Usuarios
 
-El Kardex utiliza las referencias correspondientes para identificar los productos, sus lotes y los usuarios asociados a los movimientos.
+Los movimientos mantienen referencias a los productos, lotes y usuarios responsables de las operaciones.
 
 ## 8. Flujo general
 
-1. Una operación de compra, venta, ajuste o gestión de defectuosos genera el movimiento correspondiente cuando lo establece la lógica del sistema.
-2. El servicio coordina las operaciones necesarias con los módulos involucrados.
+1. Una operación de recepción, venta, ajuste o gestión de defectuosos solicita un movimiento cuando corresponde.
+2. El servicio aplica las validaciones y coordina las operaciones necesarias.
 3. El DAO registra o consulta la información en la base de datos.
-4. La vista permite consultar el historial, revisar detalles, aplicar filtros y ejecutar las operaciones disponibles.
-5. Los reportes permiten consultar información relacionada con las mermas y los movimientos de inventario.
+4. La interfaz permite consultar el historial, revisar detalles y aplicar filtros.
+5. Los reportes proporcionan información sobre las mermas y otros movimientos de inventario.
 
-## 9. Consideraciones técnicas pendientes
+## 9. Consideraciones técnicas
 
-- **Devoluciones monetarias:** verificar que el cálculo del reembolso por productos defectuosos considere el precio efectivamente pagado por el cliente, incluidos los descuentos aplicados en la venta.
-- **Control de stock:** comprobar las validaciones de cantidades y el control de concurrencia para evitar inconsistencias cuando varias operaciones afectan al mismo lote.
+- Los movimientos permiten identificar el stock anterior y posterior a la operación.
+- Las referencias permiten relacionar los movimientos con las operaciones que los originaron.
+- Las operaciones que afectan simultáneamente varias tablas utilizan conexiones transaccionales cuando corresponde.
+- Las reversiones permiten conservar la trazabilidad de las correcciones realizadas.
+- La gestión de productos defectuosos mantiene separados el stock normal y las cantidades defectuosas.
+- Las devoluciones monetarias se relacionan con Caja y no deben confundirse con una entrada física de inventario.
 
-Estas verificaciones quedan pendientes y no implican, por sí solas, que exista un error funcional confirmado.
+## 10. Resultado del módulo
 
-## 10. Resultado
+El módulo Kardex centraliza la trazabilidad de los movimientos de inventario de Ferretería Colorín. Permite consultar entradas, salidas, ajustes y reversiones, además de gestionar productos defectuosos y las resoluciones relacionadas.
 
-El módulo Kardex centraliza la trazabilidad de los movimientos de inventario, las reversiones de ventas y la gestión de productos defectuosos. Su integración con Recepción, Inventario, Ventas y Caja permite relacionar los movimientos físicos con las operaciones que los originan y registrar las devoluciones monetarias correspondientes.
+Su integración con Recepción, Inventario, Ventas y Caja permite relacionar los movimientos físicos y monetarios con las operaciones que los originan.

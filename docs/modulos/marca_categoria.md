@@ -2,127 +2,151 @@
 
 ## 1. Descripción general
 
-Los módulos de Categorías y Marcas permiten administrar información complementaria del catálogo de productos de la Ferretería Colorín. Ambos facilitan la clasificación e identificación de los productos y se utilizan desde la interfaz gráfica del módulo de Productos.
+Los módulos de Categorías y Marcas permiten organizar y clasificar los productos de Ferretería Colorín. Ambos mantienen información complementaria del catálogo y facilitan la identificación de los artículos durante las operaciones de compra, recepción, inventario y venta.
 
-Cada módulo cuenta con su propio modelo, DAO, servicio y controlador. No disponen de una interfaz gráfica independiente; sus operaciones se realizan desde `ProductoPanel`.
+Cada módulo cuenta con su propio modelo, DAO, servicio y controlador. Su administración se encuentra integrada en la interfaz del módulo de Productos.
 
-## 2. Modelo de Categoría: `Categoria.java`
+## 2. Módulo de Categorías
+
+### 2.1. Modelo: `Categoria.java`
 
 **Paquete:** `pe.ferreteria.modelo`
 
-Representa una categoría utilizada para clasificar los productos.
+La clase `Categoria` representa una clasificación utilizada para agrupar productos.
 
-**Atributos:**
+Sus atributos principales son:
+
 - `idCategoria`: identificador de la categoría.
 - `nombre`: nombre de la categoría.
 - `descripcion`: descripción adicional.
-- `activo`: indica si la categoría está activa.
+- `activo`: estado del registro.
 
-La clase incluye constructores, getters, setters y el método `toString()`, que devuelve el nombre de la categoría para facilitar su presentación en los campos de selección.
+Incluye constructores y métodos de acceso para representar la información de las categorías.
 
-## 3. DAO de Categoría: `CategoriaDAO.java`
+### 2.2. Acceso a datos: `CategoriaDAO.java`
 
 **Paquete:** `pe.ferreteria.dao`
 
-Gestiona las operaciones de acceso a la tabla `Categoria`.
+Administra las operaciones de persistencia sobre la tabla `Categoria`.
 
-Sus principales operaciones son:
+Sus principales operaciones permiten:
 
-- `insertar()`: registra una categoría.
-- `listar()`: consulta las categorías activas, ordenadas por nombre.
-- `eliminar()`: realiza la eliminación lógica mediante el campo `activo`.
-- `existeNombre()`: comprueba si existe una categoría activa con el mismo nombre, excluyendo el identificador indicado.
+- Registrar categorías.
+- Consultar las categorías disponibles.
+- Actualizar la información de una categoría.
+- Realizar la baja lógica de una categoría.
+- Comprobar la existencia de nombres duplicados.
 
-Utiliza JDBC, consultas SQL parametrizadas mediante `PreparedStatement` y bloques `try-with-resources` para gestionar los recursos de base de datos.
+Utiliza JDBC y consultas parametrizadas mediante `PreparedStatement`. Los recursos de conexión y consulta se administran mediante `try-with-resources`.
 
-## 4. Servicio de Categoría: `CategoriaService.java`
+### 2.3. Servicio: `CategoriaService.java`
 
 **Paquete:** `pe.ferreteria.servicio`
 
-Actúa como intermediario entre el controlador y el DAO de Categoría. Delega las operaciones de registro, listado, eliminación y comprobación de nombres.
+Actúa como intermediario entre el controlador y `CategoriaDAO`. Expone las operaciones necesarias para administrar las categorías y delega en el DAO las tareas de persistencia.
 
-En el código revisado, no incorpora validaciones adicionales de negocio.
-
-## 5. Controlador de Categoría: `CategoriaController.java`
+### 2.4. Controlador: `CategoriaController.java`
 
 **Paquete:** `pe.ferreteria.controlador`
 
-Conecta las solicitudes de la interfaz gráfica con `CategoriaService`. Expone los métodos necesarios para registrar, listar y eliminar categorías, así como para comprobar nombres existentes.
+Conecta las solicitudes de la interfaz gráfica con `CategoriaService`. Permite ejecutar las operaciones de registro, consulta, actualización, eliminación lógica y comprobación de nombres.
 
-## 6. Modelo de Marca: `Marca.java`
+## 3. Módulo de Marcas
+
+### 3.1. Modelo: `Marca.java`
 
 **Paquete:** `pe.ferreteria.modelo`
 
-Representa una marca asociada a los productos.
+La clase `Marca` representa una marca comercial asociada a los productos.
 
-**Atributos:**
+Sus atributos principales son:
+
 - `idMarca`: identificador de la marca.
 - `nombre`: nombre de la marca.
 - `descripcion`: descripción adicional.
-- `activo`: indica si la marca está activa.
+- `activo`: estado del registro.
 
-La clase incluye constructores, getters, setters y el método `toString()`, que devuelve el nombre de la marca para facilitar su presentación en los campos de selección.
+Incluye constructores, métodos de acceso y una representación textual del nombre para facilitar su presentación en los componentes de selección.
 
-## 7. DAO de Marca: `MarcaDAO.java`
+### 3.2. Acceso a datos: `MarcaDAO.java`
 
 **Paquete:** `pe.ferreteria.dao`
 
-Gestiona las operaciones de acceso a la tabla `Marca`.
+Administra las operaciones de persistencia sobre la tabla `Marca`.
 
-Sus principales operaciones son:
+Sus principales operaciones permiten:
 
-- `insertar()`: registra una marca.
-- `listar()`: consulta las marcas activas, ordenadas por nombre.
-- `eliminar()`: realiza la eliminación lógica mediante el campo `activo`.
-- `existeNombre()`: comprueba si existe una marca activa con el mismo nombre, excluyendo el identificador indicado.
+- Registrar marcas.
+- Consultar las marcas disponibles.
+- Actualizar la información de una marca.
+- Realizar la baja lógica de una marca.
+- Comprobar la existencia de nombres duplicados.
 
-Utiliza JDBC, consultas SQL parametrizadas mediante `PreparedStatement` y bloques `try-with-resources`.
+Utiliza JDBC, consultas parametrizadas y administración de recursos mediante `try-with-resources`.
 
-## 8. Servicio de Marca: `MarcaService.java`
+### 3.3. Servicio: `MarcaService.java`
 
 **Paquete:** `pe.ferreteria.servicio`
 
-Actúa como intermediario entre el controlador y el DAO de Marca. Delega las operaciones de registro, listado, eliminación y comprobación de nombres.
+Actúa como intermediario entre el controlador y `MarcaDAO`. Expone las operaciones necesarias para administrar las marcas y delega en el DAO las tareas de persistencia.
 
-En el código revisado, no incorpora validaciones adicionales de negocio.
-
-## 9. Controlador de Marca: `MarcaController.java`
+### 3.4. Controlador: `MarcaController.java`
 
 **Paquete:** `pe.ferreteria.controlador`
 
-Conecta las solicitudes de la interfaz gráfica con `MarcaService`. Expone los métodos necesarios para registrar, listar y eliminar marcas, así como para comprobar nombres existentes.
+Conecta las solicitudes de la interfaz gráfica con `MarcaService`. Permite ejecutar las operaciones de registro, consulta, actualización, eliminación lógica y comprobación de nombres.
 
-## 10. Base de datos
+## 4. Interfaz e integración con Productos
+
+La administración de Categorías y Marcas se encuentra integrada en `ProductoPanel`.
+
+Desde esta interfaz se pueden gestionar los registros y seleccionar las opciones disponibles al registrar o editar un producto.
+
+Cuando se guarda un producto, se utilizan los identificadores correspondientes para mantener las relaciones con las tablas `Categoria` y `Marca`.
+
+## 5. Estructura de la base de datos
 
 ### Tabla `Categoria`
 
 Almacena las categorías utilizadas para clasificar los productos.
 
-- `id_categoria`: clave primaria autoincremental.
-- `nombre`: nombre de la categoría, obligatorio y único.
-- `descripcion`: descripción opcional.
-- `activo`: estado de la categoría, con valor predeterminado `1`.
+| Campo | Función |
+|---|---|
+| `id_categoria` | Clave primaria autoincremental. |
+| `nombre` | Nombre de la categoría. |
+| `descripcion` | Descripción opcional. |
+| `activo` | Estado de actividad del registro. |
 
 ### Tabla `Marca`
 
 Almacena las marcas asociadas a los productos.
 
-- `id_marca`: clave primaria autoincremental.
-- `nombre`: nombre de la marca, obligatorio y único.
-- `descripcion`: descripción opcional.
-- `activo`: estado de la marca, con valor predeterminado `1`.
+| Campo | Función |
+|---|---|
+| `id_marca` | Clave primaria autoincremental. |
+| `nombre` | Nombre de la marca. |
+| `descripcion` | Descripción opcional. |
+| `activo` | Estado de actividad del registro. |
 
-Ambas tablas tienen una restricción de unicidad sobre el nombre. Esta restricción se aplica también a los registros inactivos.
+Ambas tablas mantienen la información necesaria para identificar y clasificar los productos.
 
-## 11. Integración con el módulo de Productos
+## 6. Reglas de funcionamiento
 
-`ProductoPanel` utiliza `CategoriaController` y `MarcaController` para consultar las opciones disponibles en los campos de selección y para registrar o eliminar categorías y marcas.
+- Las categorías y marcas se administran de manera independiente.
+- Los nombres se validan para evitar registros duplicados.
+- La edición permite mantener actualizada la información registrada.
+- La baja lógica conserva los registros en la base de datos.
+- Los registros se relacionan con los productos mediante sus identificadores.
+- La disponibilidad de una categoría o marca se controla mediante su estado.
 
-Al registrar o actualizar un producto, la interfaz obtiene los identificadores correspondientes y los asigna a `idCategoria` e `idMarca`. De esta manera, la tabla `Producto` mantiene las relaciones con las tablas `Categoria` y `Marca`.
+## 7. Relación con otros módulos
 
-## 12. Observaciones técnicas
+- **Productos:** utiliza las categorías y marcas para clasificar los artículos.
+- **Compras:** permite identificar los productos adquiridos según su clasificación.
+- **Inventario:** facilita la consulta y organización de las existencias.
+- **Ventas:** permite filtrar y localizar productos por su clasificación.
+- **Dashboard:** proporciona criterios de agrupación y consulta del catálogo.
 
-- La eliminación de categorías y marcas es lógica: el registro permanece en la base de datos y se marca como inactivo.
-- Los listados muestran únicamente los registros activos.
-- La comprobación de nombres en los DAO considera los registros activos, pero las restricciones `UNIQUE` de la base de datos también incluyen los inactivos. Por ello, intentar registrar nuevamente el nombre de un registro inactivo puede producir un error de duplicidad.
-- La conexión con MySQL se realiza mediante la infraestructura compartida del sistema, documentada por separado.
+## 8. Resultado de los módulos
+
+Categorías y Marcas complementan la gestión del catálogo de Ferretería Colorín. Su administración permite mantener organizada la información de los productos y facilita su identificación durante los procesos operativos del sistema.

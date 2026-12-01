@@ -2,10 +2,10 @@
 
 ## 1. Descripción general
 
-El sistema de Ferretería Colorín está compuesto por dos proyectos independientes que comparten la base de datos MySQL `bd_colorin`:
+El sistema de Ferretería Colorín (SGIVFC) está compuesto por dos proyectos independientes que comparten la base de datos MySQL `bd_colorin`:
 
-1. **FERRETERIA-SISTEMA:** aplicación de escritorio desarrollada en Java Swing, orientada a la gestión interna de la ferretería.
-2. **Backend web - Ferretería Colorín:** backend desarrollado con Spring Boot, encargado de proporcionar la lógica y los servicios necesarios para la tienda web.
+1. **FERRETERIA-COLORIN:** aplicación de escritorio desarrollada en Java Swing, orientada a la gestión interna de la ferretería (productos, compras, recepción, inventario, ventas, caja, kardex y reportes).
+2. **ECOMMERCE-COLORIN:** sistema web con frontend en HTML, CSS y JavaScript y backend en Spring Boot, que ofrece la tienda en línea (catálogo, cuentas de clientes, direcciones, pedidos y checkout con pago simulado).
 
 Ambos proyectos utilizan una base de datos común para centralizar la información compartida. El esquema incluye tablas para productos, categorías, marcas, clientes, usuarios, ventas e inventario, además de tablas específicas para gestionar las cuentas, direcciones y pedidos de la tienda web.
 
@@ -18,34 +18,39 @@ La arquitectura separa las aplicaciones por sus responsabilidades, mientras que 
 - **Lenguaje:** Java 24 (JDK 24).
 - **Interfaz gráfica:** Java Swing.
 - **Gestión del proyecto:** Apache Maven.
-- **Base de datos:** MySQL.
+- **Base de datos:** MySQL 8.4.
 - **Conector de base de datos:** MySQL Connector/J 9.5.0.
 - **Generación de documentos PDF:** OpenPDF 3.0.5.
 - **Gráficos estadísticos:** JFreeChart 1.5.6.
-- **Registro de eventos:** `java.util.logging` mediante la clase `Registro` (líneas JSON en `logs/`), sin dependencias externas.
+- **Pruebas:** JUnit 5 con Mockito; cobertura con JaCoCo y documentación del código con Javadoc, ambos ejecutados con Maven.
+- **Registro de eventos:** `java.util.logging` mediante la clase `Registro` (líneas JSON con nivel en `logs/`), sin dependencias externas.
 
 El proyecto Maven utiliza el grupo `pe.ferreteria`, la versión `1.0-SNAPSHOT`, el empaquetado `jar` y la clase principal `pe.ferreteria.principal.Principal`.
 
-La ejecución de `dependency:tree` con Maven 3.9.9 finalizó con `BUILD SUCCESS`, confirmando la resolución y visualización del árbol de dependencias en esa ejecución.
+### 2.2. Sistema web
 
-### 2.2. Backend web
+- **Backend:** Spring Boot 4.1.1 con Java 21, Spring WebMVC (API REST), Spring JDBC, Hibernate Validator y Jackson.
+- **Monitoreo:** Spring Boot Actuator (`/actuator/health` y `/actuator/metrics`).
+- **Frontend:** HTML, CSS y JavaScript.
+- **Base de datos:** MySQL, la misma `bd_colorin`.
+- **Pruebas:** JUnit 5 (43 pruebas, sin Mockito).
+- **Contenedor:** `Dockerfile` en dos etapas (compilación con Maven y ejecución con JRE 21).
 
-- **Framework:** Spring Boot.
-- **Base de datos:** MySQL.
-- **Función:** gestionar la lógica del backend de la tienda web y sus operaciones con los datos.
+Funciones principales del backend: catálogo de productos, registro e inicio de sesión de clientes, recuperación de contraseña (con código simulado en el log), perfil y direcciones, creación y consulta de pedidos, comprobante PDF y simulación académica de aprobación, rechazo, despacho y entrega del pago.
 
-La estructura interna y las dependencias específicas del backend se documentarán según su configuración real, sin asumir componentes que no se hayan verificado.
+### 2.3. Herramientas de calidad y automatización
 
-### 2.3. Dependencias adicionales del proyecto de escritorio
-
-El árbol de dependencias incluye bibliotecas transitivas como Protobuf Java 4.31.1 y componentes de Brotli4j 1.23.0, entre ellos `service` y `native-windows-x86_64`.
+- **GitHub Actions:** flujos de integración continua (`ci.yml`, que ejecuta las pruebas con Maven, la cobertura y el Javadoc) y análisis de seguridad CodeQL semanal.
+- **Dependabot:** revisión semanal de dependencias Maven y de Actions.
+- **OWASP ZAP 2.17.0:** análisis dinámico de seguridad del sistema web.
+- **PowerShell:** scripts de despliegue local, monitoreo y mantenimiento en la carpeta `deploy/`.
 
 ## 3. Arquitectura general
 
 Los proyectos mantienen sus propios códigos fuente y responsabilidades, pero comparten la base de datos `bd_colorin`.
 
 ```text
-FERRETERIA-SISTEMA
+FERRETERIA-COLORIN
 Java Swing · Maven
 Gestión interna
         │
@@ -55,45 +60,58 @@ Gestión interna
         ▲
         │
         │
-Backend web - Ferretería Colorín
-Spring Boot
-Servicios de la tienda web
+ECOMMERCE-COLORIN
+Spring Boot + HTML/CSS/JS
+Tienda web
 ```
 
-La aplicación de escritorio organiza sus operaciones mediante capas. El backend web mantiene su propia estructura, basada en Spring Boot.
+La aplicación de escritorio organiza sus operaciones mediante capas. El backend web organiza las suyas en controladores REST, servicios de negocio y acceso a datos con Spring JDBC.
 
-La comunicación de cada aplicación con MySQL se realiza mediante sus respectivos componentes de acceso a datos. El diagrama representa la arquitectura general; los detalles concretos de cada integración dependen de la configuración de ambos proyectos.
+Cada aplicación se comunica con MySQL mediante sus propios componentes de acceso a datos. Los diagramas de arquitectura (capas MVC, patrón DAO, secuencias de venta y de inicio de sesión, y despliegue) están en `docs/diagramas/`.
 
 ## 4. Estructura del proyecto de escritorio
 
-El proyecto `FERRETERIA-SISTEMA` mantiene una estructura Maven organizada por paquetes:
+El proyecto mantiene una estructura Maven organizada por paquetes:
 
 ```text
-FERRETERIA-SISTEMA/
-├── comprobantes/2026/
-├── etiquetas_defectuosas/2026/
-├── reportes/2026/
-├── src/
-│   ├── main/
-│   │   ├── java/pe/ferreteria/
-│   │   │   ├── modelo/
-│   │   │   ├── dao/
-│   │   │   ├── servicio/
-│   │   │   ├── controlador/
-│   │   │   ├── vista/
-│   │   │   ├── infraestructura/
-│   │   │   ├── util/
-│   │   │   └── principal/
-│   └── test/java/pe/ferreteria/
+FERRETERIA-COLORIN/
+├── .github/
+│   ├── workflows/ (ci.yml, codeql.yml)
+│   └── dependabot.yml
 ├── database/
 │   ├── 01_creacion_bd.sql
 │   ├── 02_tablas.sql
-│   └── 03_datos_iniciales.sql
+│   ├── 03_datos_iniciales.sql
+│   └── 04_usuario_aplicacion.sql
+├── deploy/
+│   ├── mantenimiento/ (respaldo, restauración, limpieza de logs, tareas programadas)
+│   ├── revisar-salud.ps1
+│   ├── levantar-sistema.ps1
+│   ├── docker-compose.yml
+│   └── iniciar-escritorio.bat / .sh
 ├── docs/
 │   ├── modulos/
+│   ├── pruebas/
+│   ├── seguridad/
+│   ├── despliegue/
+│   ├── monitoreo/
+│   ├── mantenimiento/
+│   ├── diagramas/
 │   ├── README.md
 │   ├── arquitectura.md
 │   └── manual_usuario.md
+├── src/
+│   ├── main/java/pe/ferreteria/
+│   │   ├── modelo/
+│   │   ├── dao/
+│   │   ├── servicio/
+│   │   ├── controlador/
+│   │   ├── vista/
+│   │   ├── infraestructura/
+│   │   ├── reporte/
+│   │   ├── util/
+│   │   └── principal/
+│   └── test/java/pe/ferreteria/
 ├── pom.xml
 └── README.md
 ```
@@ -107,15 +125,14 @@ FERRETERIA-SISTEMA/
 | `servicio` | Aplicar reglas de negocio y coordinar operaciones. |
 | `controlador` | Conectar las vistas con los servicios. |
 | `vista` | Contener las ventanas, paneles y diálogos de Java Swing. |
-| `infraestructura` | Gestionar conexión, configuración, seguridad y sesión del usuario. |
-| `util` | Proporcionar validadores y herramientas para generar documentos. |
+| `infraestructura` | Gestionar conexión (`ConexionBD`), configuración (`Configuracion`), seguridad de contraseñas (`Seguridad`), sesión del usuario, registro de eventos (`Registro`) y chequeo de salud (`ChequeoSalud`). |
+| `reporte` | Contener las estructuras de datos de los reportes gerenciales. |
+| `util` | Proporcionar validadores y generadores de PDF, Excel, comprobantes y etiquetas. |
 | `principal` | Contener el punto de entrada de la aplicación. |
-
-El proyecto incluye pruebas para los servicios de Productos, Ventas, Compras e Inventario.
 
 ## 5. Diseño de la base de datos
 
-La base de datos común se denomina `bd_colorin`. Su esquema contempla las operaciones internas de la ferretería y las necesidades de la tienda web.
+La base de datos común se denomina `bd_colorin`. Su esquema contempla las operaciones internas de la ferretería y las necesidades de la tienda web. El diseño lógico y físico se presenta en el Capítulo III del informe.
 
 ### 5.1. Tablas compartidas
 
@@ -138,49 +155,38 @@ La base de datos común se denomina `bd_colorin`. Su esquema contempla las opera
 | `Pedido_Web` | Registrar pedidos, estados de pago y entrega, y su vínculo con la venta confirmada. |
 | `Detalle_Pedido_Web` | Almacenar los productos, cantidades y precios de cada pedido. |
 
-Las tablas específicas de la web complementan las entidades compartidas y permiten gestionar el proceso de compra en línea.
-
 ### 5.3. Catálogo de productos
 
-El catálogo inicial incluye 47 productos documentados, cada uno asociado con su información comercial, imagen y ficha técnica.
-
-`Detalle_Tecnico_Producto` contiene información como características, ventajas, lugares de uso, recomendaciones, advertencias, observaciones, garantía y datos técnicos estructurados en formato JSON.
-
-`Imagen_Producto_Web` almacena la ruta de la imagen vinculada a cada producto.
-
-Estos registros conforman el catálogo inicial documentado del sistema.
+El catálogo inicial incluye 47 productos, cada uno asociado con su información comercial, imagen y ficha técnica. `Detalle_Tecnico_Producto` contiene características, ventajas, lugares de uso, recomendaciones, advertencias, observaciones, garantía y datos técnicos en formato JSON. `Imagen_Producto_Web` almacena la ruta de la imagen de cada producto.
 
 ### 5.4. Integridad de los datos
 
-El esquema utiliza claves foráneas, restricciones de unicidad y comprobaciones de integridad para mantener las relaciones entre entidades.
-
-Entre las restricciones existentes se encuentran las relacionadas con los códigos de producto, los documentos de clientes, los RUC de proveedores y los números de comprobante.
+El esquema utiliza claves foráneas, restricciones de unicidad y comprobaciones de integridad. Entre las restricciones se encuentran las de códigos de producto, documentos de clientes, RUC de proveedores y números de comprobante. Las verificaciones de duplicados consideran también los registros inactivos, porque la restricción `UNIQUE` los incluye.
 
 Las operaciones que modifican varias tablas deben respetar las relaciones y reglas de negocio para evitar inconsistencias entre las aplicaciones.
 
+### 5.5. Seguridad de la base de datos
+
+- Las contraseñas se almacenan con hash PBKDF2-HMAC-SHA256 (210 000 iteraciones y sal aleatoria), en formato `pbkdf2$iteraciones$sal$hash`.
+- La aplicación de escritorio se conecta con el usuario `colorin_app`, con permisos limitados a SELECT, INSERT, UPDATE y DELETE (`database/04_usuario_aplicacion.sql`), y no con `root`.
+- Los respaldos se realizan con un usuario de solo lectura (`colorin_respaldo`).
+- Las credenciales no están en el código: se leen de una propiedad de la JVM, de una variable de entorno o del archivo `ferreteria.properties`.
+
 ## 6. Integración entre escritorio y tienda web
 
-La aplicación de escritorio y el backend web son proyectos independientes que utilizan la misma base de datos. Esto permite compartir información sin necesidad de unir ambos códigos fuente en un solo proyecto.
-
-El escritorio se orienta a las operaciones internas, mientras que el backend web gestiona los procesos correspondientes a la tienda en línea.
+La aplicación de escritorio y el sistema web son proyectos independientes que utilizan la misma base de datos. Esto permite compartir información sin unir ambos códigos fuente en un solo proyecto. El escritorio se orienta a las operaciones internas, mientras que el sistema web gestiona los procesos de la tienda en línea.
 
 ### 6.1. Flujo de pedidos web
 
-Según el diseño del esquema, el flujo previsto para confirmar un pedido es:
-
-1. Registrar y consultar el pedido web y sus detalles.
-2. Gestionar el estado del pago.
-3. Vincular el pedido con la venta correspondiente cuando se confirme.
-4. Registrar los detalles de la venta y actualizar las existencias.
-5. Registrar los movimientos de inventario relacionados en Kardex.
-
-Las modificaciones relacionadas deben coordinarse de acuerdo con las reglas de negocio y las transacciones implementadas en el backend.
+1. El cliente inicia sesión, arma su carrito y completa el checkout. El servidor recalcula precios y stock; no confía en los valores del navegador.
+2. Se registra el pedido con estado de pago Pendiente. Cada cliente puede tener hasta 5 pedidos pendientes a la vez.
+3. En la simulación académica, la aprobación del pago confirma el pedido, crea la venta correspondiente, descuenta el stock y registra el movimiento en Kardex.
+4. El despacho y la entrega se simulan con endpoints propios de demostración; no corresponden a una pasarela real.
+5. El cliente descarga su comprobante en PDF.
 
 ### 6.2. Usuario técnico de operaciones web
 
-La tabla `Usuario` incluye una cuenta técnica denominada `OperacionWEB`, con el rol `WEB`. Según los comentarios del esquema, esta cuenta está destinada a identificar operaciones originadas desde la tienda web, como registros de ventas y movimientos en Kardex.
-
-El uso concreto de esta cuenta debe corresponder a la implementación del backend.
+La tabla `Usuario` incluye una cuenta técnica denominada `OperacionWEB`, con el rol `WEB`, que identifica las operaciones originadas en la tienda web, como los registros de ventas y los movimientos de Kardex. Las cuentas con rol `WEB` no pueden iniciar sesión en la aplicación de escritorio.
 
 ## 7. Capas de la aplicación de escritorio
 
@@ -200,39 +206,39 @@ La clase `ConexionBD.java` se encuentra en `infraestructura` y proporciona el ac
 
 ### 8.1. Categorías y Marcas
 
-Permite administrar las categorías y marcas utilizadas para clasificar productos. Sus operaciones se realizan desde `ProductoPanel.java`, mediante `CategoriaController.java` y `MarcaController.java`, sus servicios y DAO correspondientes.
+Permite crear, editar y desactivar las categorías y marcas que clasifican los productos. Sus operaciones se realizan desde `ProductoPanel.java`, mediante `CategoriaController.java` y `MarcaController.java`, sus servicios y DAO correspondientes.
 
-Los identificadores de categoría y marca se relacionan con los productos. Las eliminaciones son lógicas y los registros inactivos continúan sujetos a las restricciones de unicidad.
+Los identificadores de categoría y marca se relacionan con los productos. Las bajas son lógicas y los registros inactivos continúan sujetos a las restricciones de unicidad.
 
 ### 8.2. Productos
 
-Administra el catálogo mediante `ProductoPanel.java`. Permite registrar, consultar, editar, buscar y desactivar productos, además de gestionar su clasificación y ubicación.
+Administra el catálogo mediante `ProductoPanel.java`. Permite registrar, consultar, editar y buscar productos, gestionar su clasificación y ubicación, y desactivarlos o reactivarlos con los botones Activar y Desactivar, con una columna de Estado.
 
 Utiliza `Producto.java`, `ProductoDAO.java`, `ProductoService.java` y `ProductoController.java`. Los códigos de los registros inactivos no pueden reutilizarse mientras permanezca la restricción de unicidad.
 
 ### 8.3. Proveedores
 
-Gestiona la información de las empresas proveedoras desde `ProveedorPanel.java`, incluyendo sus datos de contacto e identificación.
+Gestiona la información de las empresas proveedoras desde `ProveedorPanel.java`, incluyendo sus datos de contacto e identificación, con el mismo manejo de estado activo e inactivo.
 
 Utiliza `Proveedor.java`, `ProveedorDAO.java`, `ProveedorService.java` y `ProveedorController.java`. Se integra con Compras e Inventario para identificar el origen de la mercadería.
 
 ### 8.4. Clientes
 
-Administra clientes de tipo Persona Natural y Persona Jurídica mediante `ClientePanel.java`, con validaciones de identificación y contacto.
+Administra clientes de tipo Persona Natural y Persona Jurídica mediante `ClientePanel.java`, con validaciones de identificación y contacto y manejo de estado activo e inactivo. El cliente con id 1, «Consumidor», se usa por defecto en las ventas.
 
-Utiliza `Cliente.java`, `ClienteDAO.java`, `ClienteService.java` y `ClienteController.java`. Los datos de clientes se utilizan al registrar ventas.
+Utiliza `Cliente.java`, `ClienteDAO.java`, `ClienteService.java` y `ClienteController.java`.
 
 ### 8.5. Usuarios
 
-Gestiona cuentas, autenticación y acceso por roles. Participan `UsuarioPanel.java`, `LoginForm.java`, `MainForm.java`, `Usuario.java`, `UsuarioDAO.java`, `UsuarioService.java`, `UsuarioController.java` y `LoginController.java`.
+Gestiona cuentas, autenticación y acceso por roles. Participan `UsuarioPanel.java`, `LoginForm.java`, `MainForm.java`, `MiCuentaDialog.java`, `Usuario.java`, `UsuarioDAO.java`, `UsuarioService.java`, `UsuarioController.java` y `LoginController.java`.
 
-Los roles Administrador, Vendedor y Almacen controlan la navegación. Las cuentas con rol `WEB` se excluyen del inicio de sesión habitual de escritorio, aunque pueden aparecer en consultas de Kardex.
+Los roles Administrador, Vendedor y Almacen controlan la navegación (matriz en `docs/seguridad/matriz_roles.md`). Las cuentas con rol `WEB` se excluyen del inicio de sesión de escritorio. La opción «Mi cuenta» permite a cada usuario editar sus datos y cambiar su contraseña con confirmación. Las contraseñas se guardan con PBKDF2 y las antiguas se migran a hash en el primer inicio de sesión.
 
-Quedan pendientes mejoras en el almacenamiento seguro de contraseñas y la validación del resultado de su actualización.
+Los intentos de inicio de sesión fallidos se registran en el log. Quedan pendientes la validación de roles en la capa de servicio, el bloqueo temporal por intentos fallidos y la comprobación del resultado de `cambiarPassword` en `UsuarioPanel`.
 
 ### 8.6. Compras
 
-Registra las adquisiciones a proveedores y sus detalles, incluyendo productos, cantidades, precios, lotes y vencimientos cuando corresponda.
+Registra las adquisiciones a proveedores y sus detalles, incluyendo productos, cantidades, precios, lotes y vencimientos cuando corresponda. Un diálogo de búsqueda (`ElegirProductoDialog.java`) permite elegir el producto.
 
 Utiliza `CompraPanel.java`, los modelos `Compra.java` y `DetalleCompra.java`, los DAO correspondientes, `CompraService.java` y `CompraController.java`.
 
@@ -240,7 +246,7 @@ La cabecera y sus detalles se registran mediante una transacción. Los importes 
 
 ### 8.7. Recepción
 
-Controla la llegada de la mercadería y permite registrar cantidades recibidas, observaciones e incidencias.
+Controla la llegada de la mercadería y permite registrar cantidades recibidas, observaciones e incidencias. Admite la lectura de códigos con escáner y una guía paso a paso con ayudas en pantalla.
 
 Utiliza `RecepcionPanel.java`, `Recepcion.java`, `DetalleRecepcion.java`, sus DAO, `RecepcionService.java` y `RecepcionController.java`.
 
@@ -260,9 +266,9 @@ Registra ventas, calcula los importes, desglosa el IGV incluido en el precio de 
 
 Utiliza `VentaPanel.java`, `Venta.java`, `DetalleVenta.java`, `VentaDAO.java`, `DetalleVentaDAO.java`, `VentaService.java`, `VentaController.java`, `GeneradorComprobante.java` y `GeneradorPDF.java`.
 
-**Tratamiento del IGV:** el precio de venta incluye el IGV del 18 %. Por ello, el sistema desglosa el impuesto del importe total cobrado, en lugar de añadirlo nuevamente al precio. Para un importe que incluye IGV, el impuesto se obtiene mediante la fórmula: `IGV = Total × 18 / 118`, y el subtotal sin IGV corresponde a `Total − IGV`.
+**Tratamiento del IGV:** el precio de venta incluye el IGV del 18 %. El sistema desglosa el impuesto del importe total cobrado: `IGV = Total × 18 / 118`, y el subtotal sin IGV es `Total − IGV`.
 
-El módulo utiliza `BigDecimal` para los importes y requiere una caja abierta para completar una venta. La operación se integra con Inventario, Kardex, Caja y Dashboard.
+El módulo utiliza `BigDecimal` para los importes y requiere una caja abierta: si no hay una, al cobrar se abre el diálogo de Caja. La operación se integra con Inventario, Kardex, Caja y Dashboard.
 
 La generación de comprobantes PDF está implementada; los campos relacionados con SUNAT no demuestran que la emisión electrónica esté operativa.
 
@@ -272,9 +278,7 @@ Administra apertura, cierre, ingresos, salidas, monto esperado y diferencias de 
 
 Utiliza `CajaDialog.java`, `Caja.java`, `MovimientoCaja.java`, `CajaDAO.java`, `MovimientoCajaDAO.java` y `CajaService.java`.
 
-El monto esperado se calcula sumando la apertura y los ingresos, y restando las salidas. La diferencia corresponde al monto contado menos el esperado.
-
-La integración actual se centra en las ventas; los pagos a proveedores y otros gastos están pendientes.
+El monto esperado se calcula sumando la apertura y los ingresos, y restando las salidas. La diferencia corresponde al monto contado menos el esperado. La integración actual se centra en las ventas; los pagos a proveedores y otros gastos están pendientes.
 
 ### 8.11. Kardex
 
@@ -284,20 +288,20 @@ Utiliza `KardexPanel.java`, `Kardex.java`, `KardexDAO.java`, `KardexService.java
 
 Se integra con Recepción, Inventario, Ventas, Caja, Productos y Usuarios. Quedan pendientes la revisión de los cálculos de reembolso con descuentos y el refuerzo de las validaciones de stock y concurrencia por lote.
 
-### 8.12. Dashboard
+### 8.12. Dashboard y reportes
 
 Centraliza indicadores comerciales y de inventario, incluyendo ventas, ganancias, rendimiento de vendedores, productos vendidos y rotación.
 
-Utiliza `DashboardPanel.java`, `Dashboard.java`, `DashboardDAO.java`, `DashboardService.java` y `DashboardController.java`. Los reportes gerenciales se apoyan en `ReporteGerencialService.java` y `DatosReporteGerencial.java`.
+Utiliza `DashboardPanel.java`, `Dashboard.java`, `DashboardDAO.java`, `DashboardService.java` y `DashboardController.java`. Los reportes gerenciales se apoyan en `ReporteGerencialService.java` y en las estructuras del paquete `reporte`.
 
-Emplea JFreeChart para los gráficos y OpenPDF para los informes. Quedan pendientes la corrección de la copia de `idVenta` al agrupar ventas y la reorganización de algunos componentes de la interfaz.
+Emplea JFreeChart para los gráficos, OpenPDF para los informes en PDF y `GeneradorExcel.java` para la exportación. Los defectos de la copia de `idVenta` al agrupar ventas y de la distribución de componentes ya fueron corregidos.
 
 ## 9. Flujos operativos principales
 
 ### 9.1. Compra y recepción
 
 1. Se registra la compra y sus detalles.
-2. Se revisa la mercadería recibida.
+2. Se revisa la mercadería recibida, con escáner si está disponible.
 3. Se documentan cantidades e incidencias.
 4. Se confirma la recepción.
 5. Se crea o actualiza el lote correspondiente en Inventario.
@@ -305,7 +309,7 @@ Emplea JFreeChart para los gráficos y OpenPDF para los informes. Quedan pendien
 
 ### 9.2. Venta de escritorio
 
-1. Se seleccionan el cliente y los productos.
+1. Se seleccionan el cliente (por defecto, Consumidor) y los productos.
 2. Se calculan los importes, descuentos e IGV.
 3. Se valida el pago y la apertura de Caja.
 4. Se registra la venta y se actualizan las existencias.
@@ -314,48 +318,42 @@ Emplea JFreeChart para los gráficos y OpenPDF para los informes. Quedan pendien
 
 ### 9.3. Pedido web
 
-El backend web gestiona los pedidos mediante las tablas específicas de la tienda y se relaciona con las tablas compartidas cuando corresponde confirmar la operación comercial. El flujo de confirmación debe mantener la coherencia entre el pedido, la venta, el inventario y Kardex.
+El sistema web gestiona los pedidos mediante las tablas específicas de la tienda y se relaciona con las tablas compartidas al confirmar la operación comercial, según el flujo descrito en la sección 6.1.
 
 ## 10. Seguridad, validaciones y transacciones
 
-El sistema incorpora roles de usuario, validaciones de datos, claves foráneas, restricciones de unicidad y eliminación lógica en diversas entidades.
+El sistema incorpora roles de usuario, validaciones de datos, claves foráneas, restricciones de unicidad y eliminación lógica en diversas entidades. En las operaciones que afectan a varias tablas se emplean transacciones con `commit` y `rollback` para reducir el riesgo de registros parciales. Los importes monetarios se gestionan con `BigDecimal`.
 
-En las operaciones que afectan a varias tablas se emplean transacciones con `commit` y `rollback` para reducir el riesgo de registros parciales.
+**Escritorio:** contraseñas con PBKDF2, credenciales fuera del código, usuario de base de datos con privilegios mínimos, verificación de contraseña en tiempo constante y registro de inicios de sesión fallidos. El informe completo, con el estado de cada hallazgo (SEG-01 a SEG-12), está en `docs/seguridad/informe_seguridad.md`.
 
-Los importes monetarios se gestionan con `BigDecimal`. La aplicación de escritorio y el backend web deben respetar las reglas de negocio al modificar datos compartidos.
-
-Entre las mejoras identificadas están el almacenamiento seguro de contraseñas, la validación del cambio de contraseña y el refuerzo de las comprobaciones de stock y concurrencia por lote.
+**Web:** cabeceras de seguridad (CSP, X-Frame-Options, nosniff, Referrer-Policy y Permissions-Policy), SQL parametrizado, recálculo de precios y stock en el servidor, escape del contenido mostrado, validación de longitudes, bloqueo de 15 minutos tras 5 intentos fallidos de inicio de sesión por correo, límite de cuentas nuevas por hora por IP, códigos de recuperación de un solo uso y cookies HttpOnly con SameSite=Lax. Su ataque activo con OWASP ZAP se documenta en el repositorio web.
 
 ## 11. Pruebas automatizadas
 
-El proyecto de escritorio incluye las siguientes clases de prueba:
+El proyecto de escritorio cuenta con 173 pruebas JUnit distribuidas en más de 20 clases, entre ellas `VentaServiceTest`, `CompraServiceTest`, `InventarioServiceTest`, `KardexServiceTest`, `CajaServiceTest`, `ProductoServiceTest`, `UsuarioServiceTest`, `UsuarioServiceSeguridadTest`, `UsuarioServiceMiCuentaTest`, `UsuarioServiceEstadoTest`, `ClienteServiceEstadoTest`, `ProveedorServiceEstadoTest`, `CategoriaServiceActualizarTest`, `MarcaServiceActualizarTest`, `VerificacionDuplicadosDAOTest`, `SeguridadTest`, `ConfiguracionTest` y `RegistroTest`. El sistema web cuenta con 43 pruebas.
 
-- `ProductoServiceTest.java`
-- `VentaServiceTest.java`
-- `CompraServiceTest.java`
-- `InventarioServiceTest.java`
+Las pruebas simulan la base de datos; no sustituyen las pruebas de integración con una instancia real de MySQL. La interfaz gráfica se valida manualmente. El detalle de casos, resultados y defectos está en `docs/pruebas/`.
 
-Estas pruebas permiten verificar parte del comportamiento de los servicios principales. Se ha informado que la prueba de `listarKardex()` finalizó correctamente.
+## 12. Despliegue, monitoreo y mantenimiento
 
-La presencia de estas clases no implica que todas las funcionalidades estén cubiertas por pruebas automatizadas.
+- **Despliegue:** empaquetado con Maven (JAR), `docker-compose.yml` y scripts `iniciar-escritorio`; el script `levantar-sistema.ps1` inicia el backend web con su ventana de registro en vivo para demostración. Plan en `docs/despliegue/plan_despliegue.md`.
+- **Monitoreo:** registros JSON con nivel (`Registro`), chequeo de salud (`ChequeoSalud` y `revisar-salud.ps1`, que comprueba MySQL, el endpoint de salud, una consulta a la base y el espacio en disco) y, en el web, Actuator. Plan en `docs/monitoreo/plan_monitoreo.md`.
+- **Mantenimiento:** respaldo diario, restauración probada sobre una base de prueba, limpieza de logs y tareas programadas en `deploy/mantenimiento/`. Plan en `docs/mantenimiento/plan_mantenimiento.md`.
 
-## 12. Mejoras técnicas pendientes
+## 13. Mejoras técnicas pendientes
 
-Los resúmenes de los módulos identifican los siguientes puntos:
-
-- **Usuarios:** reforzar el almacenamiento seguro de contraseñas y validar el resultado de su actualización.
-- **Kardex:** verificar los cálculos de reembolsos con descuentos y reforzar las validaciones de stock y concurrencia.
-- **Caja:** completar la integración de pagos a proveedores y otros gastos.
-- **Dashboard:** corregir la asociación de `idVenta` al agrupar información y reorganizar la distribución de componentes.
-- **Integración web:** documentar con mayor detalle el flujo efectivo entre el backend, las tablas compartidas y las operaciones de inventario.
-- **Pruebas:** ampliar la cobertura según las necesidades de ambos proyectos.
+- **Roles:** validar el rol también en la capa de servicio (SEG-08).
+- **Inicio de sesión:** bloqueo temporal por intentos fallidos y política de contraseñas en el escritorio (SEG-09); unificar el criterio de espacios en las contraseñas (SEG-10).
+- **Usuarios:** comprobar el resultado de `cambiarPassword` antes de mostrar el mensaje de éxito (DEF-07).
+- **Kardex:** verificar los cálculos de reembolsos con descuentos y reforzar la concurrencia por lote (DEF-09).
+- **Caja:** completar los pagos a proveedores y distinguir el método de pago en el cuadre (DEF-08 y DEF-12).
+- **Venta y web:** costo de envío, facturación electrónica con SUNAT y pasarela de pago real (DEF-10 y DEF-13); HTTPS en el sistema web.
+- **Pruebas:** pruebas de integración con MySQL y cobertura de la interfaz.
 
 Estos puntos corresponden a mejoras identificadas y no deben interpretarse como funcionalidades terminadas.
 
-## 13. Conclusión
+## 14. Conclusión
 
-La solución de Ferretería Colorín se organiza en dos proyectos independientes: una aplicación de escritorio Java Swing para las operaciones internas y un backend web desarrollado con Spring Boot. Ambos comparten la base de datos MySQL `bd_colorin`, que centraliza la información común y contiene tablas específicas para los pedidos y las cuentas de la tienda web.
+La solución de Ferretería Colorín se organiza en dos proyectos independientes: una aplicación de escritorio Java Swing para las operaciones internas y un sistema web con backend Spring Boot para la tienda en línea. Ambos comparten la base de datos MySQL `bd_colorin`, que centraliza la información común y contiene tablas específicas para las cuentas y los pedidos de la tienda web.
 
-La arquitectura del escritorio separa las responsabilidades mediante capas y módulos, mientras que la integración con la tienda web permite relacionar las operaciones en línea con los datos compartidos. El catálogo de 47 productos, sus imágenes y sus fichas técnicas complementan la gestión operativa con información comercial y técnica estructurada.
-
-Este documento describe la organización general, las responsabilidades de los módulos y los principales flujos de información, además de identificar las mejoras técnicas que pueden abordarse en futuras etapas del proyecto.
+La arquitectura del escritorio separa las responsabilidades mediante capas y módulos, y la integración con la tienda web relaciona las operaciones en línea con los datos compartidos. Las pruebas automatizadas, el análisis de seguridad, el monitoreo y el mantenimiento programado respaldan la calidad de ambos proyectos, y las mejoras pendientes están identificadas para futuras etapas.

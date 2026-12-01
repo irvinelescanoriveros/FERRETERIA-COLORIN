@@ -1,163 +1,132 @@
-# Módulo Compra
+# Módulo de Compras
 
 ## 1. Descripción general
 
-El módulo Compra permite registrar las adquisiciones realizadas a los proveedores de la Ferretería Colorín. Almacena la información general de cada compra y el detalle de los productos adquiridos, incluyendo cantidades, precios, lotes y fechas de vencimiento cuando corresponda.
+El módulo de Compras permite registrar las adquisiciones de productos realizadas a los proveedores. Registra la información general de la compra y el detalle de los productos adquiridos.
 
-Este módulo registra la operación de compra. La recepción física de los productos y su ingreso al inventario corresponden al módulo Recepción.
+La recepción física de los productos y su ingreso al inventario se gestionan posteriormente desde el módulo de Recepción. Por ello, registrar una compra no significa que los productos ya hayan ingresado al inventario.
 
-## 2. Objetivo
+## 2. Funcionalidades principales
 
-Registrar de manera organizada las compras realizadas a los proveedores, conservar la información de los productos adquiridos y sus detalles, y verificar que el número de comprobante no esté duplicado entre las compras activas.
+- Seleccionar un proveedor para la compra.
+- Registrar la fecha y el número de comprobante.
+- Buscar y seleccionar productos mediante una ventana de búsqueda independiente.
+- Registrar cantidades, precios de compra y fechas de vencimiento cuando corresponda.
+- Calcular automáticamente los subtotales y el total de la compra.
+- Agregar varios productos al detalle de una misma compra.
+- Registrar la compra y sus detalles mediante una operación transaccional.
+- Asociar la compra con el usuario que inició sesión y realizó el registro.
 
-## 3. Clases que conforman el módulo
+## 3. Selección de productos
 
-### 3.1. `Compra.java`
+Para facilitar la búsqueda y mejorar la precisión al seleccionar productos, se reemplazó el antiguo combo de selección por un botón que abre la ventana `ElegirProductoDialog`.
 
-**Paquete:** `pe.ferreteria.modelo`
+Esta ventana presenta una tabla independiente con información resumida de los productos registrados.
 
-Representa la información general de una compra.
+### Elementos de la ventana
 
-**Atributos:**
-- `idCompra`: identificador de la compra.
-- `idProveedor`: identificador del proveedor.
-- `idUsuario`: identificador del usuario que registra la compra.
-- `fechaCompra`: fecha y hora de la compra.
-- `nroComprobante`: número del comprobante.
-- `total`: importe total de la compra.
-- `activo`: indica si el registro está activo.
+**Buscador:** permite filtrar los productos por código, nombre, categoría y marca.
 
-Incluye un constructor vacío, un constructor con todos los atributos y métodos getters y setters.
+**Tabla de productos:** muestra los siguientes campos:
 
-### 3.2. `DetalleCompra.java`
+| Columna | Descripción |
+|---|---|
+| ID | Identificador del producto. |
+| Código | Código del producto. |
+| Nombre | Nombre del producto. |
+| Categoría | Clasificación del producto. |
+| Marca | Marca del producto. |
+| Unidad | Unidad de medida o presentación. |
+| Estante | Ubicación del producto en el almacén. |
+| Nivel | Nivel o repisa del estante. |
+| Descripción | Características del producto. |
 
-**Paquete:** `pe.ferreteria.modelo`
+Una vez seleccionado el producto, este se incorpora al detalle de la compra.
 
-Representa cada producto incluido en una compra.
+## 4. Registro de la compra
 
-**Atributos:**
-- `idDetalle`: identificador del detalle.
-- `idCompra`: identificador de la compra asociada.
-- `idProducto`: identificador del producto.
-- `lote`: código del lote del producto.
-- `cantidad`: cantidad comprada.
-- `precioCompra`: precio de compra por unidad.
-- `fechaVencimiento`: fecha de vencimiento, cuando corresponda.
+El proceso de registro comprende los siguientes pasos:
 
-Incluye un constructor vacío, un constructor con todos los atributos y métodos getters y setters.
+1. Seleccionar el proveedor.
+2. Ingresar la fecha y el número de comprobante.
+3. Abrir `ElegirProductoDialog` para buscar y seleccionar los productos.
+4. Registrar la cantidad, el precio de compra y la fecha de vencimiento, si corresponde.
+5. Agregar los productos al detalle de la compra.
+6. Revisar los productos y el total calculado.
+7. Confirmar el registro de la compra.
 
-### 3.3. `CompraDAO.java`
+Cuando se agrega nuevamente un producto con el mismo precio de compra y la misma fecha de vencimiento, el sistema acumula la cantidad en la fila existente. Si cambia el precio o la fecha de vencimiento, se mantiene como una fila independiente.
 
-**Paquete:** `pe.ferreteria.dao`
+## 5. Validaciones
 
-Gestiona el acceso a los datos de la compra.
+Antes de registrar la compra, el sistema verifica:
 
-**Métodos principales:**
+- Que exista una sesión de usuario activa.
+- Que se haya seleccionado un proveedor.
+- Que se haya ingresado el número de comprobante.
+- Que exista al menos un producto en el detalle.
+- Que los datos requeridos para los productos sean válidos.
+- Que el número de comprobante no esté registrado en otra compra activa.
 
-- `insertar(Compra compra, Connection conexion)`: registra la cabecera de la compra utilizando la conexión recibida y devuelve el identificador generado por la base de datos. Lanza una excepción SQL si la inserción falla o no se obtiene el identificador.
-- `existeNroComprobante(String nroComprobante)`: comprueba si existe una compra activa con el número de comprobante indicado.
+## 6. Estructura de datos
 
-El método de inserción utiliza una conexión externa, mientras que la comprobación del comprobante abre su propia conexión.
+### Tabla `Compra`
 
-### 3.4. `DetalleCompraDAO.java`
+Almacena la información general de cada compra.
 
-**Paquete:** `pe.ferreteria.dao`
+| Campo | Descripción |
+|---|---|
+| idCompra | Identificador de la compra. |
+| idProveedor | Proveedor asociado a la compra. |
+| idUsuario | Usuario responsable de registrar la compra. |
+| fechaCompra | Fecha de realización de la compra. |
+| nroComprobante | Número del comprobante. |
+| total | Importe total de la compra. |
+| activo | Estado de la compra. |
 
-Gestiona los detalles asociados a una compra.
+### Tabla `DetalleCompra`
 
-**Métodos principales:**
+Almacena los productos incluidos en cada compra.
 
-- `insertar(DetalleCompra detalle, Connection conexion, LocalDate fechaCompra)`: registra un detalle utilizando la conexión recibida. Si el lote está vacío, solicita uno a `GeneradorLote`. También registra la fecha de vencimiento cuando corresponde.
-- `listarPorCompra(int idCompra)`: consulta y devuelve los detalles asociados a una compra, ordenados por identificador de detalle.
+| Campo | Descripción |
+|---|---|
+| idDetalle | Identificador del detalle. |
+| idCompra | Compra a la que pertenece. |
+| idProducto | Producto adquirido. |
+| lote | Código del lote del producto. |
+| cantidad | Cantidad adquirida. |
+| precioCompra | Precio de compra por unidad. |
+| fechaVencimiento | Fecha de vencimiento, cuando corresponda. |
 
-### 3.5. `CompraService.java`
+## 7. Relación con otros módulos
 
-**Paquete:** `pe.ferreteria.servicio`
+- **Proveedores:** proporciona los proveedores disponibles para registrar las compras.
+- **Productos:** proporciona los productos que pueden seleccionarse mediante `ElegirProductoDialog`.
+- **Usuarios:** permite identificar al usuario autenticado que registra la compra mediante `SesionUsuario`.
+- **Recepción:** utiliza el identificador de la compra para relacionar la recepción física de los productos con su adquisición.
+- **Inventario:** recibe los productos mediante el proceso de recepción, no directamente al registrar la compra.
 
-Contiene la lógica para registrar una compra y sus detalles.
+## 8. Arquitectura y clases principales
 
-**Métodos principales:**
+El módulo sigue la arquitectura por capas del sistema:
 
-- `registrarCompra(Compra compra, List<DetalleCompra> detalles)`: abre una conexión, desactiva el autocommit, registra la cabecera y los detalles, y confirma la transacción mediante `commit()`. Si ocurre un error, intenta ejecutar `rollback()` y devuelve `false`.
-- `existeNroComprobante(String nroComprobante)`: delega la comprobación del número de comprobante al DAO.
+| Clase | Responsabilidad |
+|---|---|
+| `CompraPanel` | Interfaz para registrar las compras. |
+| `ElegirProductoDialog` | Ventana de búsqueda y selección de productos. |
+| `CompraController` | Coordina las operaciones del módulo. |
+| `CompraService` | Gestiona el registro transaccional de la compra. |
+| `CompraDAO` | Accede a la tabla `Compra`. |
+| `DetalleCompraDAO` | Registra y consulta los detalles de la compra. |
+| `Compra` | Modelo de la información general de la compra. |
+| `DetalleCompra` | Modelo de los productos incluidos en la compra. |
 
-La cabecera y sus detalles se registran dentro de una misma transacción para evitar que se guarde solamente una parte de la operación.
+## 9. Integridad de los datos
 
-### 3.6. `CompraController.java`
+El registro de una compra y sus detalles se realiza dentro de una transacción de base de datos.
 
-**Paquete:** `pe.ferreteria.controlador`
+El proceso utiliza `commit` cuando todas las operaciones finalizan correctamente y `rollback` cuando ocurre un error, evitando que se registre una compra incompleta.
 
-Actúa como intermediario entre la interfaz gráfica y el servicio.
+La clase `CompraDAO` también comprueba la existencia del número de comprobante entre las compras activas.
 
-**Métodos principales:**
-
-- `registrarCompra(Compra compra, List<DetalleCompra> detalles)`: delega el registro de la compra al servicio.
-- `existeNroComprobante(String nroComprobante)`: delega la comprobación del número de comprobante.
-
-El controlador no ejecuta directamente las consultas SQL ni administra la transacción.
-
-### 3.7. `CompraPanel.java`
-
-**Paquete:** `pe.ferreteria.vista`
-
-Es la interfaz gráfica que permite al usuario registrar una compra.
-
-Sus principales responsabilidades son:
-
-- Cargar proveedores, productos, marcas y categorías.
-- Mostrar información del proveedor y del producto seleccionado.
-- Registrar la fecha de compra y el número de comprobante.
-- Ingresar cantidades, precios y fechas de vencimiento.
-- Calcular subtotales y el total de la compra.
-- Agregar y eliminar productos de la tabla de resumen.
-- Validar los datos antes de registrar la compra.
-- Verificar la sesión del usuario y comprobar si el número de comprobante está duplicado.
-- Crear los objetos `Compra` y `DetalleCompra`.
-- Enviar la información al controlador y mostrar el resultado del registro.
-- Limpiar los campos después de completar o cancelar la operación.
-
-Cuando se agrega un producto que ya se encuentra en la tabla con el mismo identificador, precio y fecha de vencimiento, la interfaz acumula la cantidad en la fila existente. Si el precio o la fecha de vencimiento son diferentes, conserva una fila separada.
-
-El usuario también puede indicar que un producto no tiene vencimiento; en ese caso, la fecha se registra como nula.
-
-## 4. Flujo de funcionamiento
-
-1. El usuario abre el panel Compra.
-2. El sistema carga los proveedores y productos disponibles.
-3. El usuario selecciona un proveedor e ingresa el número de comprobante y la fecha de compra.
-4. Selecciona los productos e ingresa las cantidades, los precios y las fechas de vencimiento cuando corresponda.
-5. La interfaz calcula los subtotales y el total.
-6. Antes de guardar, valida los datos, la sesión del usuario, el proveedor, el comprobante y la existencia de al menos un producto.
-7. El controlador envía la información a `CompraService`.
-8. El servicio registra la cabecera y los detalles dentro de una transacción.
-9. Si todas las operaciones terminan correctamente, confirma la transacción y la interfaz muestra un mensaje de éxito. Si ocurre un error, intenta revertir la operación y muestra un mensaje de fallo.
-
-## 5. Relación con la base de datos
-
-El módulo trabaja principalmente con las siguientes tablas:
-
-- **`Compra`**: almacena la cabecera de la compra, incluyendo proveedor, usuario, fecha, comprobante, total y estado.
-- **`Detalle_Compra`**: almacena los productos asociados a cada compra, incluyendo cantidad, precio, lote y vencimiento.
-
-La cabecera se registra primero para obtener el identificador que se asigna a cada detalle. Ambas partes se guardan dentro de la misma transacción.
-
-## 6. Relación con el módulo Recepción
-
-El módulo Compra registra la adquisición y sus detalles. Posteriormente, el módulo Recepción utiliza el identificador `idCompra` para relacionar la recepción de los productos con la compra correspondiente.
-
-La clase `Recepcion` contiene los atributos `idRecepcion`, `idCompra`, `idUsuario`, `fechaRecepcion`, `estado` y `observacion`. Estos permiten identificar la recepción, la compra relacionada, el usuario responsable y la información del proceso de recepción.
-
-Recepción actúa como puente entre Compra e Inventario. El registro de la compra, por sí solo, no significa que los productos ya hayan ingresado al inventario.
-
-## 7. Consideraciones técnicas
-
-- Se utiliza `BigDecimal` para representar importes y precios.
-- Se utiliza `LocalDateTime` para la fecha de compra y `LocalDate` para el vencimiento.
-- Las inserciones de la cabecera y los detalles comparten una transacción.
-- El número de comprobante se verifica considerando únicamente las compras activas.
-- Los detalles pueden recibir un lote generado automáticamente cuando no se proporciona uno.
-- El método `existeNroComprobante` devuelve `false` si ocurre una excepción SQL. Por ello, un error de conexión podría interpretarse como si el comprobante no existiera; este comportamiento debe tenerse en cuenta al evaluar la validación.
-
-## 8. Conclusión
-
-El módulo Compra organiza el registro de las adquisiciones de la ferretería mediante una separación de responsabilidades entre modelo, acceso a datos, servicio, controlador e interfaz gráfica. Registra la cabecera y sus detalles de forma transaccional y se relaciona con Recepción como paso posterior para vincular la compra con el inventario.
+El lote puede generarse automáticamente cuando no se proporciona uno. La fecha de vencimiento puede quedar sin registrar cuando el producto no requiere ese dato.
