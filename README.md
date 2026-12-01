@@ -1,237 +1,296 @@
 # SGIVFC — Sistema de Gestión de Inventario y Ventas para Ferretería Colorín
 
+Sistema de gestión desarrollado para Ferretería Colorín, compuesto por una aplicación de escritorio en Java Swing y una tienda web complementaria. Ambos proyectos utilizan una base de datos MySQL compartida para centralizar la información del negocio.
+
+**Repositorio de escritorio:** [FERRETERIA-COLORIN](https://github.com/irvinelescanoriveros/FERRETERIA-COLORIN)
+
+**Repositorio web:** [ECOMMERCE-COLORIN](https://github.com/irvinelescanoriveros/ECOMMERCE-COLORIN)
+
+---
+
 ## 1. Descripción del proyecto
 
-SGIVFC es un sistema desarrollado para mejorar la gestión de productos, inventario, compras y ventas de Ferretería Colorín. Su objetivo es centralizar la información del negocio, facilitar la consulta de productos y contribuir a reducir los tiempos de atención al cliente.
+El Sistema de Gestión de Inventario y Ventas para Ferretería Colorín (SGIVFC) tiene como finalidad organizar y facilitar las operaciones de la ferretería mediante herramientas para administrar productos, controlar existencias, registrar compras, gestionar ventas y consultar información del negocio.
 
-El proyecto cuenta con una aplicación de escritorio desarrollada en Java y una aplicación web complementaria. Ambas utilizan la base de datos MySQL `bd_colorin`.
+El proyecto está dividido en dos aplicaciones independientes:
 
-## 2. Objetivos
+- **Aplicación de escritorio:** orientada a la gestión interna y administrativa de la ferretería.
+- **Aplicación web:** permite a los clientes consultar el catálogo, administrar sus cuentas y direcciones, realizar pedidos y consultar sus compras.
 
-- Facilitar la consulta de precios, existencias, marcas, lotes y ubicación de los productos.
-- Mejorar el control del inventario y los movimientos de mercadería.
-- Organizar las operaciones de compras, recepción y ventas.
-- Gestionar usuarios y controlar el acceso según sus roles.
-- Proporcionar información del negocio mediante indicadores y reportes.
-- Complementar la gestión mediante las funcionalidades disponibles en la aplicación web.
+Ambas aplicaciones comparten la base de datos MySQL `bd_colorin`, pero mantienen sus propios proyectos, tecnologías y responsabilidades.
 
-## 3. Funcionalidades principales
+## 2. Funcionalidades principales
 
-| Módulo | Descripción |
+La aplicación de escritorio cuenta con los siguientes módulos:
+
+| Módulo | Funcionalidad |
 |---|---|
-| Productos | Gestión de productos, categorías, marcas y datos relacionados. |
-| Inventario | Control de existencias, lotes, ubicaciones, descuentos y ajustes. |
-| Proveedores | Registro y gestión de proveedores. |
-| Clientes | Registro y consulta de clientes. |
-| Compras | Registro de compras y productos adquiridos. |
-| Recepción | Verificación y registro de la mercadería recibida. |
-| Ventas | Registro de ventas, detalles, comprobantes y métodos de pago. |
-| Caja | Apertura, movimientos y cierre de caja. |
+| Productos | Administración de productos, categorías y marcas. |
+| Clientes | Registro y gestión de clientes. |
+| Proveedores | Administración de proveedores. |
+| Usuarios | Gestión de usuarios y accesos según roles. |
+| Compras | Registro de compras y sus detalles. |
+| Recepción | Registro y verificación de mercadería recibida. |
+| Inventario | Control de existencias, lotes y ubicaciones. |
 | Kardex | Seguimiento de entradas, salidas y ajustes de inventario. |
-| Usuarios | Administración de usuarios y permisos de acceso. |
-| Dashboard | Consulta de indicadores y reportes relacionados con las operaciones. |
-| Aplicación web | Funcionalidades web complementarias para el negocio. |
+| Caja | Apertura, movimientos y cierre de caja. |
+| Ventas | Registro de ventas, pagos y generación de comprobantes PDF. |
+| Dashboard | Consulta de indicadores y reportes del negocio. |
 
-## 4. Tecnologías utilizadas
+La aplicación web complementa estas operaciones mediante un catálogo de productos, registro e inicio de sesión de clientes, recuperación de contraseña, gestión de direcciones, pedidos y comprobantes de compra.
+
+## 3. Tecnologías utilizadas
 
 ### Aplicación de escritorio
 
 - **Lenguaje:** Java 24.
 - **Interfaz gráfica:** Java Swing.
-- **Gestión del proyecto:** Apache Maven.
-- **Base de datos:** MySQL.
+- **Gestión de dependencias y construcción:** Apache Maven.
+- **Base de datos:** MySQL 8.4.
 - **Conectividad:** MySQL Connector/J.
-- **Reportes PDF:** OpenPDF.
-- **Gráficos e indicadores:** JFreeChart.
+- **Documentos PDF:** OpenPDF.
+- **Gráficos:** JFreeChart.
+- **Pruebas:** JUnit 5 y Mockito.
+- **Cobertura de código:** JaCoCo.
 
 ### Aplicación web
 
-- **Lenguaje:** Java.
-- **Framework:** Spring Boot.
+- **Backend:** Java 21 y Spring Boot.
+- **Frontend:** HTML, CSS y JavaScript.
+- **Acceso a datos:** Spring JDBC.
 - **Base de datos:** MySQL.
-- **Integración:** conexión con la base de datos compartida `bd_colorin`.
+- **Monitoreo:** Spring Boot Actuator.
 
-## 5. Arquitectura general
+### Herramientas complementarias
 
-La aplicación de escritorio está organizada en capas para separar las responsabilidades del sistema:
+- Apache NetBeans.
+- Git y GitHub.
+- GitHub Actions.
+- CodeQL y Dependabot.
+- OWASP ZAP.
+- PowerShell para despliegue, monitoreo y mantenimiento.
 
-1. **Vista:** interfaz gráfica con la que interactúa el usuario.
-2. **Controlador:** coordina las acciones de la interfaz.
-3. **Servicio:** contiene las reglas y la lógica del negocio.
-4. **DAO:** gestiona el acceso a los datos.
-5. **Base de datos:** almacena la información de la ferretería.
+## 4. Arquitectura del sistema
 
-La aplicación web se desarrolla como un proyecto independiente y utiliza la base de datos compartida para las operaciones contempladas en su alcance.
+La aplicación de escritorio utiliza una arquitectura por capas que separa las responsabilidades y facilita el mantenimiento del código.
 
-Para conocer la estructura técnica con mayor detalle, consultar [la documentación de arquitectura](docs/arquitectura.md).
+| Capa | Responsabilidad |
+|---|---|
+| Vista | Interfaz gráfica desarrollada con Java Swing. |
+| Controlador | Coordina las acciones de la interfaz con los servicios. |
+| Servicio | Contiene las reglas de negocio y coordina las operaciones. |
+| DAO | Gestiona las consultas y operaciones sobre MySQL. |
+| Modelo | Representa las entidades y datos del negocio. |
+| Infraestructura | Gestiona conexiones, configuración, seguridad y registro de eventos. |
 
-## 6. Usuarios y roles
+La aplicación web mantiene una arquitectura independiente basada en controladores REST, servicios y acceso a datos mediante Spring JDBC.
+
+### Base de datos compartida
+
+Ambos proyectos utilizan la base de datos `bd_colorin`.
+
+```text
+        FERRETERIA-COLORIN
+        Java Swing + Maven
+                 |
+                 |
+                 v
+          MySQL 8.4
+          bd_colorin
+                 ^
+                 |
+                 |
+        ECOMMERCE-COLORIN
+       Spring Boot + HTML
+          CSS + JavaScript
+```
+
+Cada aplicación utiliza sus propios componentes de acceso a datos y configuración de conexión.
+
+Para conocer la organización técnica y los componentes del sistema, consultar [docs/arquitectura.md](docs/arquitectura.md).
+
+## 5. Usuarios y roles
 
 El sistema de escritorio contempla tres roles principales:
 
-- **Administrador:** acceso a las funciones de administración y gestión del sistema.
-- **Vendedor:** acceso a las funciones relacionadas con la atención y las ventas, según los permisos configurados.
-- **Almacén:** acceso a las funciones de inventario, compras y recepción, según los permisos configurados.
+- **Administrador:** acceso a las funciones administrativas y de gestión.
+- **Vendedor:** acceso a las operaciones de ventas, caja y atención al cliente, según los permisos configurados.
+- **Almacén:** acceso a las funciones de productos, proveedores, compras, recepción e inventario, según los permisos configurados.
 
-El acceso se realiza mediante usuario y contraseña. Las opciones disponibles dependen del rol asignado.
+La base de datos también contempla el rol `WEB`, destinado a las cuentas de clientes de la tienda en línea. Este rol no permite iniciar sesión en la aplicación de escritorio.
 
-## 7. Requisitos para la ejecución
+Los permisos y accesos se encuentran documentados en [docs/seguridad/matriz_roles.md](docs/seguridad/matriz_roles.md).
 
-- JDK 24 o una versión compatible con el proyecto.
+## 6. Requisitos para ejecutar el proyecto
+
+- JDK 24 o superior.
 - Apache Maven.
-- Servidor MySQL.
-- Base de datos `bd_colorin` creada y configurada.
-- Parámetros de conexión a la base de datos correctamente establecidos.
-- Entorno de desarrollo compatible, como Apache NetBeans, recomendado para facilitar la ejecución.
+- MySQL 8.4.
+- Base de datos `bd_colorin`.
+- Apache NetBeans (recomendado para trabajar con el proyecto).
+- Git para clonar y actualizar el repositorio.
 
-## 8. Instalación y ejecución
+Para ejecutar ambos sistemas mediante el procedimiento integrado, también se necesita el proyecto web y sus requisitos de ejecución, documentados en su propio repositorio.
 
-### Aplicación de escritorio
+## 7. Instalación y configuración
 
-1. Descargar o clonar el repositorio.
-2. Iniciar el servicio de MySQL.
-3. Ejecutar los scripts SQL del directorio `database/` en el siguiente orden:
-   - `01_creacion_bd.sql`: crea la base de datos `bd_colorin`.
-   - `02_tablas.sql`: selecciona la base de datos y crea las tablas.
-   - `03_datos_iniciales.sql`: inserta los datos iniciales de prueba.
-4. Configurar los parámetros de conexión a MySQL mediante el archivo `ferreteria.properties`, las variables de entorno o las propiedades de la JVM, según el entorno de ejecución.
-5. Abrir el proyecto desde su archivo `pom.xml` en Apache NetBeans.
-6. Permitir que Maven resuelva las dependencias necesarias.
-7. Ejecutar el proyecto utilizando la clase principal `pe.ferreteria.principal.Principal`.
-8. Iniciar sesión con un usuario registrado en la base de datos.
+### 7.1. Obtener el proyecto
 
-Al ejecutar la clase principal, se muestra la ventana de inicio de sesión.
+Clonar el repositorio:
 
-### Aplicación web
+```powershell
+git clone https://github.com/irvinelescanoriveros/FERRETERIA-COLORIN.git
+```
 
-La aplicación web se ejecuta de manera independiente y requiere su propia configuración. Para ponerla en funcionamiento, deben seguirse las instrucciones correspondientes a su proyecto.
+Ingresar a la carpeta:
 
-## 9. Configuración de la base de datos
+```powershell
+cd FERRETERIA-COLORIN
+```
 
-La aplicación de escritorio utiliza MySQL y se conecta a la base de datos `bd_colorin` mediante la clase `pe.ferreteria.infraestructura.ConexionBD`.
+### 7.2. Preparar la base de datos
 
-Parámetros de conexión:
+Iniciar el servicio de MySQL y ejecutar los scripts SQL ubicados en `database/`, respetando el siguiente orden:
 
-| Parámetro | Valor |
+| Archivo | Descripción |
 |---|---|
-| Servidor | `localhost` |
-| Puerto | `3306` |
-| Base de datos | `bd_colorin` |
-| Usuario | Configurable según el entorno local |
-| Contraseña | Configurada de forma segura para cada entorno |
+| `01_creacion_bd.sql` | Crea la base de datos `bd_colorin`. |
+| `02_tablas.sql` | Crea las tablas y relaciones del sistema. |
+| `03_datos_iniciales.sql` | Inserta los datos iniciales. |
+| `04_usuario_aplicacion.sql` | Crea el usuario de aplicación `colorin_app` con permisos limitados. |
 
-La configuración de las credenciales de la aplicación de escritorio se realiza mediante el siguiente orden de prioridad:
+Antes de ejecutar el último script, configurar una contraseña segura para el usuario de aplicación.
+
+Si la base de datos ya existe y contiene información, no volver a ejecutar los scripts de inicialización sin revisar previamente sus efectos.
+
+### 7.3. Configurar la conexión
+
+La aplicación de escritorio obtiene los parámetros de conexión mediante la clase `Configuracion`, siguiendo este orden de prioridad:
 
 1. Propiedades de la JVM.
 2. Variables de entorno.
-3. Archivo `ferreteria.properties`.
+3. Archivo externo `ferreteria.properties`.
+4. Valores predeterminados.
 
-Para mejorar la seguridad, se utiliza un usuario de MySQL independiente de `root`, con permisos limitados a las operaciones necesarias sobre `bd_colorin`.
+Ejemplo de configuración:
 
-La aplicación web también utiliza un usuario de aplicación y mantiene su configuración local de conexión en `application-local.properties`, archivo excluido del repositorio mediante `.gitignore`.
+```properties
+db.url=jdbc:mysql://localhost:3306/bd_colorin
+db.username=colorin_app
+db.password=TU_CONTRASEÑA
+```
 
-No se deben publicar contraseñas reales ni otros datos sensibles en el repositorio.
+El archivo `ferreteria.properties` debe mantenerse fuera del repositorio, ya que contiene credenciales de acceso.
 
-## 10. Documentación
+También se pueden utilizar las variables de entorno `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`.
 
-La carpeta `docs/` contiene la documentación del proyecto:
+No publicar contraseñas reales ni utilizar el usuario `root` para la conexión habitual de la aplicación.
 
-- [Índice de documentación](docs/README.md)
-- [Arquitectura del sistema](docs/arquitectura.md)
-- [Manual de usuario](docs/manual_usuario.md)
-- [Documentación de módulos](docs/modulos/)
+### 7.4. Ejecutar desde NetBeans
 
-## 11. Estado del proyecto
+1. Abrir Apache NetBeans.
+2. Seleccionar **Open Project**.
+3. Elegir la carpeta del proyecto.
+4. Esperar a que Maven resuelva las dependencias.
+5. Ejecutar **Clean and Build**.
+6. Ejecutar la clase principal:
 
-**Avance general estimado: 85 %.**
+```text
+pe.ferreteria.principal.Principal
+```
 
-El alcance funcional inicial definido para el proyecto ha sido cubierto según lo desarrollado. También se han incorporado funcionalidades adicionales durante el proceso de implementación.
+Al iniciar la aplicación se muestra la ventana de inicio de sesión.
 
-La aplicación de escritorio cuenta con los módulos de gestión previstos y la aplicación web complementaria se encuentra operativa. El trabajo pendiente se concentra en las correcciones finales, las verificaciones necesarias y la finalización de la documentación.
+### 7.5. Ejecutar el sistema integrado
 
-El porcentaje representa una estimación general del avance del proyecto, no una medición individual de cada módulo.
+El repositorio incluye el script `deploy/levantar-sistema.ps1`, que permite iniciar el backend web y la aplicación de escritorio desde un entorno que contenga ambos proyectos.
 
-## 12. Pruebas de software
+El procedimiento completo, los requisitos y los parámetros disponibles se encuentran en [docs/despliegue/plan_despliegue.md](docs/despliegue/plan_despliegue.md).
 
-Se implementaron pruebas unitarias en la aplicación de escritorio para verificar el funcionamiento de los principales servicios del sistema y los componentes relacionados con la seguridad.
+## 8. Pruebas de software
 
-### Herramientas utilizadas
+La aplicación de escritorio cuenta con pruebas automatizadas desarrolladas con JUnit 5 y Mockito. JaCoCo permite generar informes de cobertura de código.
 
-- **JUnit 5:** creación y ejecución de pruebas unitarias.
-- **Mockito:** simulación de dependencias DAO para probar los servicios de manera aislada.
-- **JaCoCo:** medición de la cobertura del código durante la ejecución de las pruebas.
-- **Maven:** gestión y ejecución de las pruebas.
+### Resultados de las pruebas del escritorio
 
-### Cobertura de los servicios principales
+| Resultado | Cantidad |
+|---|---:|
+| Pruebas ejecutadas | 173 |
+| Pruebas fallidas | 0 |
+| Errores | 0 |
+| Pruebas omitidas | 0 |
+| Estado | BUILD SUCCESS |
 
-| Servicio | Cobertura de instrucciones | Cobertura de ramas |
-|---|---:|---:|
-| VentaService | 84 % | 96 % |
-| CajaService | 85 % | 78 % |
-| InventarioService | 91 % | 92 % |
-| CompraService | 86 % | 75 % |
-| ProductoService | 86 % | 100 % |
+Las pruebas se concentran principalmente en las reglas de negocio de los servicios, validaciones, operaciones de inventario, caja, ventas y componentes de seguridad.
 
-### Cobertura de componentes de seguridad
+### Ejecutar las pruebas
 
-| Componente | Cobertura de instrucciones | Cobertura de ramas |
-|---|---:|---:|
-| Seguridad | 94 % | 96 % |
-| Configuracion | 89 % | 85 % |
-| SesionUsuario | 44 % | 0 % |
+Desde la raíz del proyecto:
 
-### Cobertura total del proyecto
-
-- **Instrucciones cubiertas:** 81 %.
-- **Ramas cubiertas:** 86 %.
-
-### Resultados de ejecución
-
-- **Pruebas ejecutadas:** 136.
-- **Pruebas fallidas:** 0.
-- **Errores:** 0.
-- **Pruebas omitidas:** 1.
-- **Resultado:** BUILD SUCCESS.
-
-### Ejecución de las pruebas
-
-Desde la raíz del proyecto, ejecutar:
-
-```bash
+```powershell
 mvn test
 ```
 
-El informe de cobertura generado por JaCoCo se encuentra en:
+El informe de cobertura de JaCoCo se genera en:
 
 ```text
 target/site/jacoco/index.html
 ```
 
-Estas pruebas permiten verificar parte de la lógica de negocio y los controles de seguridad implementados, así como identificar componentes que requieren mayor cobertura de pruebas.
-## 13. Información académica
+Los resultados detallados y el alcance de las pruebas se encuentran en [docs/pruebas/informe_pruebas.md](docs/pruebas/informe_pruebas.md).
+
+## 9. Seguridad
+
+Durante el desarrollo se incorporaron medidas para proteger las credenciales, controlar el acceso y mejorar la seguridad de las aplicaciones.
+
+Entre las principales medidas implementadas se encuentran:
+
+- Almacenamiento de contraseñas mediante PBKDF2-HMAC-SHA256 con sal aleatoria.
+- Migración automática de contraseñas antiguas en texto plano después de una autenticación correcta.
+- Uso de un usuario MySQL independiente con permisos limitados.
+- Separación de las credenciales respecto al código fuente.
+- Configuración de CORS en el backend web.
+- Protección de cookies de sesión mediante HttpOnly y SameSite.
+- Manejo controlado de errores en las respuestas web.
+- Análisis de seguridad mediante CodeQL, Dependabot y OWASP ZAP.
+
+Algunos controles y mejoras permanecen documentados como limitaciones o trabajo futuro. Los hallazgos y sus estados se pueden consultar en [docs/seguridad/informe_seguridad.md](docs/seguridad/informe_seguridad.md).
+
+## 10. Documentación del proyecto
+
+La carpeta `docs/` contiene la documentación técnica, funcional y operativa del sistema.
+
+| Documento | Contenido |
+|---|---|
+| [Índice de documentación](docs/README.md) | Acceso organizado a todos los documentos del proyecto. |
+| [Arquitectura](docs/arquitectura.md) | Organización técnica y estructura del sistema. |
+| [Manual de usuario](docs/manual_usuario.md) | Instrucciones para utilizar la aplicación. |
+| [Módulos](docs/modulos/) | Documentación de los módulos funcionales. |
+| [Diagramas](docs/diagramas/) | Diagramas de arquitectura, diseño y procesos. |
+| [Plan de despliegue](docs/despliegue/plan_despliegue.md) | Instalación y puesta en funcionamiento. |
+| [Plan de mantenimiento](docs/mantenimiento/plan_mantenimiento.md) | Respaldos, restauración y mantenimiento. |
+| [Plan de monitoreo](docs/monitoreo/plan_monitoreo.md) | Supervisión y seguimiento del sistema. |
+| [Pruebas](docs/pruebas/informe_pruebas.md) | Estrategia y resultados de las pruebas. |
+| [Seguridad](docs/seguridad/informe_seguridad.md) | Hallazgos y controles de seguridad. |
+
+También se incluyen documentos de evaluación de usuario, defectos conocidos y matriz de roles.
+
+## 11. Estado del proyecto
+
+El proyecto cuenta con los módulos funcionales de escritorio y una aplicación web complementaria, además de documentación técnica, pruebas automatizadas, controles de seguridad y procedimientos de despliegue y mantenimiento.
+
+La aplicación de escritorio y la tienda web mantienen repositorios independientes y comparten la base de datos `bd_colorin`.
+
+El trabajo de desarrollo se encuentra en su etapa final de documentación y preparación de entrega académica.
+
+---
+
+## 12. Información académica
 
 - **Proyecto:** Sistema de Gestión de Inventario y Ventas para Ferretería Colorín.
 - **Siglas:** SGIVFC.
 - **Estudiante responsable:** Irvin Elescano Riveros.
-- **Código universitario:** U22237774.
 - **Institución:** Universidad Tecnológica del Perú (UTP).
 - **Curso:** Integrador I.
 - **Organización beneficiaria:** Ferretería Colorín.
-- **Periodo planificado:** agosto a diciembre de 2026.
-
-## 14. Seguridad
-
-Durante la Semana 14 se implementaron medidas de seguridad para proteger la información y controlar el acceso a la aplicación de escritorio y al backend web.
-
-Entre las principales medidas se encuentran:
-
-- **Protección de contraseñas:** almacenamiento mediante PBKDF2-HMAC-SHA256, con 210 000 iteraciones y sal aleatoria.
-- **Migración de contraseñas:** actualización automática de contraseñas antiguas en texto plano a formato hash después de una autenticación correcta.
-- **Acceso a MySQL:** utilización del usuario `colorin_app` con privilegios limitados sobre la base de datos `bd_colorin`.
-- **Configuración de credenciales:** separación de las credenciales de los archivos de código y exclusión de los archivos locales del repositorio.
-- **Configuración CORS:** restricción de los orígenes permitidos en el backend web.
-- **Protección de sesiones:** configuración de cookies HttpOnly y SameSite=Lax.
-- **Manejo de errores:** ocultamiento de mensajes internos y trazas de errores en las respuestas web.
-- **Análisis de seguridad:** configuración de CodeQL y Dependabot mediante GitHub Actions.
-
-Para consultar los hallazgos, controles implementados y evidencias de verificación, revisar el documento `docs/seguridad/informe_seguridad.md`.
+- **Periodo:** 2026.
