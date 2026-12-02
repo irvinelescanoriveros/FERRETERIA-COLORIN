@@ -215,10 +215,10 @@ La aplicación de escritorio cuenta con pruebas automatizadas desarrolladas con 
 
 | Resultado | Cantidad |
 |---|---:|
-| Pruebas ejecutadas | 173 |
+| Pruebas ejecutadas | 179 |
 | Pruebas fallidas | 0 |
 | Errores | 0 |
-| Pruebas omitidas | 0 |
+| Pruebas omitidas | 1 |
 | Estado | BUILD SUCCESS |
 
 Las pruebas se concentran principalmente en las reglas de negocio de los servicios, validaciones, operaciones de inventario, caja, ventas y componentes de seguridad.

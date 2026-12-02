@@ -191,16 +191,19 @@ if ("WEB".equals(comboRol.getSelectedItem())) {
         );
     }
 }
+
 private void editarUsuario() {
-if ("WEB".equals(comboRol.getSelectedItem())) {
-    JOptionPane.showMessageDialog(
-        this,
-        "No se permite asignar el rol WEB desde esta interfaz.",
-        "Rol restringido",
-        JOptionPane.WARNING_MESSAGE
-    );
-    return;
-}
+
+    if ("WEB".equals(comboRol.getSelectedItem())) {
+        JOptionPane.showMessageDialog(
+            this,
+            "No se permite asignar el rol WEB desde esta interfaz.",
+            "Rol restringido",
+            JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
     if (txtID.getText().trim().isEmpty()) {
 
         JOptionPane.showMessageDialog(
@@ -211,6 +214,19 @@ if ("WEB".equals(comboRol.getSelectedItem())) {
     }
 
     Usuario usuario = obtenerUsuarioDesdeFormulario();
+
+    if (!"Administrador".equals(usuario.getRol())
+            && esUltimoAdministradorActivo(usuario.getIdUsuario())) {
+
+        JOptionPane.showMessageDialog(
+            this,
+            "Debe existir al menos un administrador activo.\n"
+                    + "No puede cambiar el rol del último administrador.",
+            "Operación no permitida",
+            JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
 
     if (usuarioController.actualizar(usuario)) {
 
@@ -240,6 +256,8 @@ if ("WEB".equals(comboRol.getSelectedItem())) {
         );
     }
 }
+
+
 private void cambiarEstadoUsuario() {
 
     if (txtID.getText().trim().isEmpty()) {
@@ -266,6 +284,7 @@ private void cambiarEstadoUsuario() {
     }
 
     boolean nuevoEstado = !seleccionado.isActivo();
+
     if (!nuevoEstado
             && idUsuario == pe.ferreteria.infraestructura.SesionUsuario.getIdUsuario()) {
         JOptionPane.showMessageDialog(
@@ -275,7 +294,19 @@ private void cambiarEstadoUsuario() {
         return;
     }
 
+    if (!nuevoEstado && esUltimoAdministradorActivo(idUsuario)) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Debe existir al menos un administrador activo.\n"
+                        + "No se puede desactivar al último administrador.",
+                "Operación no permitida",
+                JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
     String accion = nuevoEstado ? "activar" : "desactivar";
+
     int respuesta = JOptionPane.showConfirmDialog(
             this,
             "¿Está seguro de " + accion + " al usuario \""
@@ -309,6 +340,28 @@ private void cambiarEstadoUsuario() {
         );
     }
 }
+
+
+private boolean esUltimoAdministradorActivo(int idUsuario) {
+
+    int administradoresActivos = 0;
+    boolean esAdministradorActivo = false;
+
+    for (Usuario usuario : listaUsuarios) {
+
+        if ("Administrador".equals(usuario.getRol()) && usuario.isActivo()) {
+
+            administradoresActivos++;
+
+            if (usuario.getIdUsuario() == idUsuario) {
+                esAdministradorActivo = true;
+            }
+        }
+    }
+
+    return esAdministradorActivo && administradoresActivos <= 1;
+}
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

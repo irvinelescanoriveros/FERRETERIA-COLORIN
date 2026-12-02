@@ -8,8 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * DAO (Data Access Object) de Usuario: concentra las consultas JDBC (con PreparedStatement)
- * sobre las tablas relacionadas. No contiene reglas de negocio.
+ * DAO (Data Access Object) de Usuario: concentra las consultas JDBC (con
+ * PreparedStatement) sobre las tablas relacionadas. No contiene reglas de
+ * negocio.
  */
 public class UsuarioDAO {
 
@@ -75,9 +76,7 @@ public class UsuarioDAO {
         List<Usuario> lista = new ArrayList<>();
         String sql = "SELECT * FROM Usuario WHERE rol <> 'WEB' ORDER BY id_usuario";
 
-        try (Connection cn = ConexionBD.conectar();
-             PreparedStatement ps = cn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+        try (Connection cn = ConexionBD.conectar(); PreparedStatement ps = cn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 Usuario usuario = new Usuario();
@@ -171,6 +170,28 @@ public class UsuarioDAO {
             System.out.println("Error al cambiar el estado del usuario: " + e.getMessage());
             return false;
         }
+    }
+
+    public int contarAdministradoresActivos() {
+
+        String sql = """
+            SELECT COUNT(*)
+            FROM Usuario
+            WHERE rol = 'Administrador'
+              AND activo = true
+            """;
+
+        try (Connection cn = ConexionBD.conectar(); PreparedStatement ps = cn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Error al contar administradores activos: " + e.getMessage());
+        }
+
+        return 0;
     }
 
     public boolean existeUsername(String username) {
@@ -305,60 +326,58 @@ public class UsuarioDAO {
 
         return null;
     }
-   
-public String obtenerPassword(int idUsuario) {
 
-    String sql = "SELECT password FROM Usuario WHERE id_usuario = ?";
+    public String obtenerPassword(int idUsuario) {
 
-    try (Connection cn = ConexionBD.conectar();
-         PreparedStatement ps = cn.prepareStatement(sql)) {
+        String sql = "SELECT password FROM Usuario WHERE id_usuario = ?";
 
-        ps.setInt(1, idUsuario);
+        try (Connection cn = ConexionBD.conectar(); PreparedStatement ps = cn.prepareStatement(sql)) {
 
-        try (ResultSet rs = ps.executeQuery()) {
+            ps.setInt(1, idUsuario);
 
-            if (rs.next()) {
-                return rs.getString("password");
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+                    return rs.getString("password");
+                }
             }
+
+        } catch (SQLException e) {
+            System.out.println("Error al obtener contraseña: " + e.getMessage());
         }
 
-    } catch (SQLException e) {
-        System.out.println("Error al obtener contraseña: " + e.getMessage());
+        return null;
     }
 
-    return null;
-}
-
-/*
+    /*
  * Actualiza solo los datos personales de la propia cuenta.
  * No toca usuario, rol ni estado. Si passwordHash es null,
  * la contraseña se mantiene igual.
- */
-public boolean actualizarPerfil(int idUsuario, String nombre,
-        String apellidos, String correo, String passwordHash) {
+     */
+    public boolean actualizarPerfil(int idUsuario, String nombre,
+            String apellidos, String correo, String passwordHash) {
 
-    String sql = """
+        String sql = """
             UPDATE Usuario
             SET nombre = ?, apellidos = ?, correo = ?,
                 password = COALESCE(?, password)
             WHERE id_usuario = ?
             """;
 
-    try (Connection cn = ConexionBD.conectar();
-         PreparedStatement ps = cn.prepareStatement(sql)) {
+        try (Connection cn = ConexionBD.conectar(); PreparedStatement ps = cn.prepareStatement(sql)) {
 
-        ps.setString(1, nombre);
-        ps.setString(2, apellidos);
-        ps.setString(3, correo);
-        ps.setString(4, passwordHash);
-        ps.setInt(5, idUsuario);
+            ps.setString(1, nombre);
+            ps.setString(2, apellidos);
+            ps.setString(3, correo);
+            ps.setString(4, passwordHash);
+            ps.setInt(5, idUsuario);
 
-        return ps.executeUpdate() > 0;
+            return ps.executeUpdate() > 0;
 
-    } catch (SQLException e) {
-        System.out.println("Error al actualizar perfil: " + e.getMessage());
-        return false;
+        } catch (SQLException e) {
+            System.out.println("Error al actualizar perfil: " + e.getMessage());
+            return false;
+        }
     }
-}
- 
+
 }
